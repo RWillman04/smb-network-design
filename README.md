@@ -28,8 +28,6 @@ The project is intended to demonstrate practical networking skills through confi
 
 The current design uses a collapsed core/distribution layer with two proposed Layer 3 switches, three access switches, a pfSense perimeter firewall, an external/NAT network, and an Ubuntu infrastructure server.
 
-Add the final diagram at `docs/topology-diagram.png` when the device list, interfaces, and links have been confirmed.
-
 ## Repository Guide
 
 | Path | Purpose |
