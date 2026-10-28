@@ -55,7 +55,7 @@ Add the final diagram at `docs/topology-diagram.png` when the device list, inter
 
 ## Documentation
 
-- [Topology, devices, and connections](main/01-topology-devices-and-connections.md)
+- [Topology, devices, and connections](main/01-topology-devices-connections.md)
 - [IP addressing, subnetting, and VLANs](docs/02-ip-addressing-subnetting-and-vlans.md)
 - [Basic device configuration](docs/03-basic-device-config.md)
 - [VLAN configuration and port security](docs/04-vlan-configuration-and-port-security.md)
