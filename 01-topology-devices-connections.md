@@ -23,7 +23,6 @@ The design uses a collapsed core/distribution layer. Two proposed Layer 3 switch
 
 ## Topology Diagram
 <img src="./images/SMB-Topology-View.png" alt="Project Screenshot" width="750"/>
-## Interface and Link Map
 
 ## Design Rationale
 
