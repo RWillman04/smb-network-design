@@ -1,7 +1,5 @@
 # 02 — IP Addressing, Subnetting, and VLANs
 
-**Status:** Proposed plan — finalize after checking all transit links and services.
-
 ## Addressing Approach
 
 The proposed design uses the private `10.10.0.0/16` space, with one `/24` subnet per user or service VLAN. This is simple to read and leaves room for additional networks, though it is not a minimal-address VLSM allocation.
