@@ -56,19 +56,19 @@ Add the final diagram at `docs/topology-diagram.png` when the device list, inter
 ## Documentation
 
 - [Topology, devices, and connections](01-topology-devices-connections.md)
-- [IP addressing, subnetting, and VLANs](docs/02-ip-addressing-subnetting-and-vlans.md)
-- [Basic device configuration](docs/03-basic-device-config.md)
-- [VLAN configuration and port security](docs/04-vlan-configuration-and-port-security.md)
-- [EtherChannel and spanning tree](docs/05-etherchannel-and-spanning-tree.md)
-- [Inter-VLAN routing and OSPF](docs/06-inter-vlan-routing-and-ospf.md)
-- [HSRP configuration](docs/07-hsrp-configuration.md)
-- [pfSense configuration](docs/08-pfsense-configuration.md)
-- [DHCP configuration](docs/09-dhcp-configuration.md)
-- [Infrastructure services](docs/10-infrastructure-services-configuration.md)
-- [SNMP and syslog](docs/11-snmp-and-syslog-configuration.md)
-- [Firewall and ACL rules](docs/12-firewall-and-acl-rules.md)
-- [Open design questions](docs/open-design-questions.md)
-- [Verification log](testing/verification-log.md)
+- [IP addressing, subnetting, and VLANs](02-ip-addressing-subnetting-and-vlans.md)
+- [Basic device configuration](03-basic-device-config.md)
+- [VLAN configuration and port security](04-vlan-configuration-and-port-security.md)
+- [EtherChannel and spanning tree](05-etherchannel-and-spanning-tree.md)
+- [Inter-VLAN routing and OSPF](06-inter-vlan-routing-and-ospf.md)
+- [HSRP configuration](07-hsrp-configuration.md)
+- [pfSense configuration](08-pfsense-configuration.md)
+- [DHCP configuration](09-dhcp-configuration.md)
+- [Infrastructure services](10-infrastructure-services-configuration.md)
+- [SNMP and syslog](11-snmp-and-syslog-configuration.md)
+- [Firewall and ACL rules](12-firewall-and-acl-rules.md)
+- [Open design questions](open-design-questions.md)
+- [Verification log](verification-log.md)
 
 ## Scope and Limitations
 
