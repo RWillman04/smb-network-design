@@ -31,11 +31,28 @@ The design uses a collapsed core/distribution layer. Two proposed Layer 3 switch
 - **Separate access layer:** groups endpoint connectivity and applies access-port controls.
 - **Perimeter firewall:** establishes a policy boundary between internal networks and external connectivity.
 - **Dedicated management network:** separates administrative access from ordinary user traffic.
+## Single Link Connections
 
-## Validation Checklist
+This table documents the physical connections in the GNS3 SMB enterprise network topology.
 
-- [ ] Every device in the diagram exists in GNS3.
-- [ ] Every link has both endpoint interface IDs documented.
-- [ ] Trunks and routed links are clearly distinguished.
-- [ ] The selected core image supports the Layer 3 functions required by the design.
-- [ ] Diagram matches the saved GNS3 project.
+| Device | Interface | Connected to | Purpose |
+|---|---|---|---|
+| Simulated ISP (NAT) | `nat0` | `em0` — pfSense-Firewall | WAN link to edge firewall |
+| pfSense-Firewall | `em0` | `nat0` — Simulated ISP | WAN link to ISP |
+| pfSense-Firewall | `em1` | `Gi0/0` — L3-Multilayer-SW1 | Uplink to core switch 1 |
+| pfSense-Firewall | `em2` | `Gi0/0` — L3-Multilayer-SW2 | Uplink to core switch 2 |
+| L3-Multilayer-SW1 | `Gi0/1` | `Gi0/1` — L3-Multilayer-SW2 | Core-to-core link; intended EtherChannel member |
+| L3-Multilayer-SW1 | `Gi1/1` | `Gi1/1` — L3-Multilayer-SW2 | Core-to-core link; intended EtherChannel member |
+| L3-Multilayer-SW1 | `Gi0/2` | `Eth0` — Access-SW1 | Access switch uplink |
+| L3-Multilayer-SW1 | `Gi0/3` | `Eth0` — Access-SW2 | Access switch uplink |
+| L3-Multilayer-SW1 | `Gi1/0` | `Eth0` — Access-SW3 | Access switch uplink |
+| L3-Multilayer-SW2 | `Gi0/1` | `Gi0/1` — L3-Multilayer-SW1 | Core-to-core link; intended EtherChannel member |
+| L3-Multilayer-SW2 | `Gi1/1` | `Gi1/1` — L3-Multilayer-SW1 | Core-to-core link; intended EtherChannel member |
+| L3-Multilayer-SW2 | `Gi0/2` | `Eth1` — Access-SW1 | Redundant access switch uplink |
+| L3-Multilayer-SW2 | `Gi0/3` | `Eth1` — Access-SW2 | Redundant access switch uplink |
+| L3-Multilayer-SW2 | `Gi1/0` | `Eth1` — Access-SW3 | Redundant access switch uplink |
+| Access-SW1 | `Eth2` | `Eth0` — Management-PC | Management workstation access port |
+| Access-SW1 | `Eth3` | `Eth0` — HR-PC | HR workstation access port |
+| Access-SW1 | `Eth4` | `Eth0` — Sales-PC | Sales workstation access port |
+| Access-SW2 | `Eth2` | `Eth0` — Ubuntu-Server | Infrastructure server access port |
+| Access-SW3 | `Eth2` | `Eth0` — Ubuntu-Admin-PC | Administrative workstation access port |
