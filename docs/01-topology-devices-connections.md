@@ -22,7 +22,7 @@ The design uses a collapsed core/distribution layer. Two proposed Layer 3 switch
 | GNS3 NAT node | Simulated external connectivity | GNS3 built-in node | Planned |
 
 ## Topology Diagram
-<img src="./images/SMB-Topology-View.png" alt="Project Screenshot" width="750"/>
+<img src="../images/SMB-Topology-View.png" alt="Project Screenshot" width="750"/>
 
 ## Design Rationale
 
