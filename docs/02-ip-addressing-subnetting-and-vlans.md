@@ -6,13 +6,12 @@ The proposed design uses the private `10.10.0.0/16` space, with one `/24` subnet
 
 ## Proposed VLAN Table
 
-| VLAN ID | Name | Network | Intended use | Default gateway (virtual) |
+| VLAN ID | Name | Network | Intended use | Default gateway (virtual) | Assignment |
 |---:|---|---|---|---|
-| 10 | HR | `10.10.10.0/24` | HR workstations | `10.10.10.1` |
-| 20 | Finance | `10.10.20.0/24` | Finance workstations | `10.10.20.1` |
-| 30 | Sales | `10.10.30.0/24` | Sales endpoints | `10.10.30.1` |
+| 10 | HR | `10.10.10.0/24` | HR workstations | `10.10.10.1` | DHCP |
+| 20 | Finance | `10.10.20.0/24` | Finance workstations | `10.10.20.1` | DHCP |
+| 30 | Sales | `10.10.30.0/24` | Sales endpoints | `10.10.30.1` | DHCP |
 | 50 | Servers | `10.10.50.0/24` | Infrastructure services | `10.10.50.1` |
-| 60 | Guest_WiFi | `10.10.60.0/24` | Guest endpoints; restricted access | `10.10.60.1` |
 | 99 | Management | `10.10.99.0/24` | Device management and admin workstation | `10.10.99.1` |
 | 999 | Unused native VLAN | No SVI/subnet planned | Unused native VLAN on trunks, if supported | None |
 
