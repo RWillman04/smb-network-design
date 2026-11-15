@@ -53,5 +53,6 @@ This table documents the physical connections in the GNS3 SMB enterprise network
 | Access-SW1 | `Gi0/2` | `Eth0` — Management-PC | Management workstation access port |
 | Access-SW1 | `Gi0/3` | `Eth0` — HR-PC | HR workstation access port |
 | Access-SW1 | `Gi1/0` | `Eth0` — Sales-PC | Sales workstation access port |
+| Access-SW1 | `Gi1/1` | `Eth0` — Finance-PC | Finance workstation access port |
 | Access-SW2 | `Gi0/2` | `Eth0` — Ubuntu-Server | Infrastructure server access port |
 | Access-SW3 | `Gi0/2` | `Eth0` — Ubuntu-Admin-PC | Administrative workstation access port |
