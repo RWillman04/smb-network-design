@@ -19,7 +19,7 @@ Complete this table from the actual topology:
 |---|---|---|---|---|---|
 | Access-SW1 | Gi0/3 | HR endpoint(s) | VLAN 10 | Port security | Completed |
 | Access-SW1 | Gi1/1 | Finance endpoint(s) | VLAN 20 | Port security | Completed |
-| Access-SW1 | Gi1/0 | Sales endpoint(s) | Vlan 30 | Port Security | Completed | 
+| Access-SW1 | Gi1/0 | Sales endpoint(s) | VLAN 30 | Port Security | Completed | 
 | Access-SW2 | Gi0/2 | Ubuntu-Server | VLAN 50 | Static service endpoint | Planned |
 | Access-SW3 | Gi0/2 | Ubuntu-Admin-PC | VLAN 99 | Management endpoint | Planned |
 
