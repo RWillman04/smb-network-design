@@ -38,18 +38,18 @@ This table documents the physical connections in the GNS3 SMB enterprise network
 |---|---|---|---|
 | Simulated ISP (NAT) | `nat0` | `em0` — pfSense-Firewall | WAN link to edge firewall |
 | pfSense-Firewall | `em0` | `nat0` — Simulated ISP | WAN link to ISP |
-| pfSense-Firewall | `em1` | `Gi0/0` — L3-Multilayer-SW1 | Uplink to core switch 1 |
-| pfSense-Firewall | `em2` | `Gi0/0` — L3-Multilayer-SW2 | Uplink to core switch 2 |
-| L3-Multilayer-SW1 | `Gi0/1` | `Gi0/1` — L3-Multilayer-SW2 | Core-to-core link; intended EtherChannel member |
-| L3-Multilayer-SW1 | `Gi1/1` | `Gi1/1` — L3-Multilayer-SW2 | Core-to-core link; intended EtherChannel member |
-| L3-Multilayer-SW1 | `Gi0/2` | `Eth0` — Access-SW1 | Access switch uplink |
-| L3-Multilayer-SW1 | `Gi0/3` | `Eth0` — Access-SW2 | Access switch uplink |
-| L3-Multilayer-SW1 | `Gi1/0` | `Eth0` — Access-SW3 | Access switch uplink |
-| L3-Multilayer-SW2 | `Gi0/1` | `Gi0/1` — L3-Multilayer-SW1 | Core-to-core link; intended EtherChannel member |
-| L3-Multilayer-SW2 | `Gi1/1` | `Gi1/1` — L3-Multilayer-SW1 | Core-to-core link; intended EtherChannel member |
-| L3-Multilayer-SW2 | `Gi0/2` | `Eth1` — Access-SW1 | Redundant access switch uplink |
-| L3-Multilayer-SW2 | `Gi0/3` | `Eth1` — Access-SW2 | Redundant access switch uplink |
-| L3-Multilayer-SW2 | `Gi1/0` | `Eth1` — Access-SW3 | Redundant access switch uplink |
+| pfSense-Firewall | `em1` | `Gi0/0` — HQ-Core-L3SW1 | Uplink to core switch 1 |
+| pfSense-Firewall | `em2` | `Gi0/0` — HQ-Core-L3SW2 | Uplink to core switch 2 |
+| HQ-Core-L3SW1 | `Gi0/1` | `Gi0/1` — HQ-Core-L3SW2 | Core-to-core link; intended EtherChannel member |
+| HQ-Core-L3SW1 | `Gi1/1` | `Gi1/1` — HQ-Core-L3SW2 | Core-to-core link; intended EtherChannel member |
+| HQ-Core-L3SW1 | `Gi0/2` | `Eth0` — Access-SW1 | Access switch uplink |
+| HQ-Core-L3SW1 | `Gi0/3` | `Eth0` — Access-SW2 | Access switch uplink |
+| HQ-Core-L3SW1 | `Gi1/0` | `Eth0` — Access-SW3 | Access switch uplink |
+| HQ-Core-L3SW2 | `Gi0/1` | `Gi0/1` — HQ-Core-L3SW1 | Core-to-core link; intended EtherChannel member |
+| HQ-Core-L3SW2 | `Gi1/1` | `Gi1/1` — HQ-Core-L3SW1 | Core-to-core link; intended EtherChannel member |
+| HQ-Core-L3SW2 | `Gi0/2` | `Eth1` — Access-SW1 | Redundant access switch uplink |
+| HQ-Core-L3SW2 | `Gi0/3` | `Eth1` — Access-SW2 | Redundant access switch uplink |
+| HQ-Core-L3SW2 | `Gi1/0` | `Eth1` — Access-SW3 | Redundant access switch uplink |
 | Access-SW1 | `Eth2` | `Eth0` — Management-PC | Management workstation access port |
 | Access-SW1 | `Eth3` | `Eth0` — HR-PC | HR workstation access port |
 | Access-SW1 | `Eth4` | `Eth0` — Sales-PC | Sales workstation access port |
