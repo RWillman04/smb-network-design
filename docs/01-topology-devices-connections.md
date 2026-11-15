@@ -50,7 +50,6 @@ This table documents the physical connections in the GNS3 SMB enterprise network
 | HQ-Core-L3SW2 | `Gi0/2` | `Gi0/1` — Access-SW1 | Redundant access switch uplink |
 | HQ-Core-L3SW2 | `Gi0/3` | `Gi0/1` — Access-SW2 | Redundant access switch uplink |
 | HQ-Core-L3SW2 | `Gi1/0` | `Gi0/1` — Access-SW3 | Redundant access switch uplink |
-| Access-SW1 | `Gi0/2` | `Eth0` — Management-PC | Management workstation access port |
 | Access-SW1 | `Gi0/3` | `Eth0` — HR-PC | HR workstation access port |
 | Access-SW1 | `Gi1/0` | `Eth0` — Sales-PC | Sales workstation access port |
 | Access-SW1 | `Gi1/1` | `Eth0` — Finance-PC | Finance workstation access port |
