@@ -5,7 +5,7 @@
 
 ---
 
-### 📋 Template Customization Parameters
+### Template Customization Parameters
 Review and replace the following credentials and parameters before deployment:
 * **Admin Username:** `[YOUR_SSH_USER]` *(Default: `ecorpadmin`)*
 * **Privileged Password:** `[YOUR_PASSWORD]` *(Default: `P@ssw0rd!`)*
