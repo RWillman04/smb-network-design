@@ -7,7 +7,7 @@
 
 ### Template Customization Parameters
 Review and replace the following credentials and parameters before deployment:
-* **Admin Username:** `[YOUR_SSH_USER]` *(Default: `ecorpadmin`)*
+* **Admin Username:** `[YOUR_SSH_USER]` *(Default: `RyanW`)*
 * **Privileged Password:** `[YOUR_PASSWORD]` *(Default: `P@ssw0rd!`)*
 * **DNS Domain Name:** `[YOUR_DOMAIN]` *(Default: `ecorp.local`)*
 * **MOTD Banner Text:** `[YOUR_MOTD_BANNER]` *(Default: `AUTHORIZED USERS ONLY. UNAUTHORIZED ACCESS IS PROHIBITED!`)*
@@ -18,7 +18,7 @@ Review and replace the following credentials and parameters before deployment:
 
 | Setting | Configuration Value | Security Purpose |
 | :--- | :--- | :--- |
-| **Enable Secret** | `P@ssw0rd! (Placeholder)` | Type 5 MD5 hashed privileged EXEC access |
+| **Enable Secret** | `[YOUR_PASSWORD]` | Type 5 MD5 hashed privileged EXEC access |
 | **Console Password** | `[YOUR_PASSWORD]` | Secures serial/telnet console lines |
 | **VTY Password** | Local User Auth | Disables plaintext line passwords in favor of local DB |
 | **SSH Username** | `[YOUR_SSH_USER]` (Privilege 15) | Full administrative role |
@@ -62,7 +62,7 @@ enable secret P@ssw0rd!
 
 ! Harden physical console line
 line console 0
- password [YOUR_PASSWORD]
+ password P@ssword!
  login
  exec-timeout 10 0
  logging synchronous
@@ -84,10 +84,10 @@ enable
 configure terminal
 
 ! Define management domain name
-ip domain-name [YOUR_DOMAIN]
+ip domain-name ecorp.local
 
 ! Create local administrator account with privilege 15
-username [YOUR_SSH_USER] privilege 15 secret [YOUR_PASSWORD]
+username RyanW privilege 15 secret P@ssw0rd!
 
 ! Generate 2048-bit RSA key pair
 crypto key generate rsa modulus 2048
@@ -114,7 +114,7 @@ Apply a legally compliant, non-welcoming banner on **all five switches**:
 ```cisco
 enable
 configure terminal
-banner motd # [YOUR_MOTD_BANNER] #
+banner motd # Authorized Users Only! Unauthorized Access Is Prohibited! #
 no banner exec
 no banner login
 exit
