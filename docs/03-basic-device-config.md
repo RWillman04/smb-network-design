@@ -18,7 +18,7 @@ Review and replace the following credentials and parameters before deployment:
 
 | Setting | Configuration Value | Security Purpose |
 | :--- | :--- | :--- |
-| **Enable Secret** | `[YOUR_PASSWORD]` | Type 5 MD5 hashed privileged EXEC access |
+| **Enable Secret** | `P@ssw0rd! (Placeholder)` | Type 5 MD5 hashed privileged EXEC access |
 | **Console Password** | `[YOUR_PASSWORD]` | Secures serial/telnet console lines |
 | **VTY Password** | Local User Auth | Disables plaintext line passwords in favor of local DB |
 | **SSH Username** | `[YOUR_SSH_USER]` (Privilege 15) | Full administrative role |
@@ -58,7 +58,7 @@ configure terminal
 service password-encryption
 
 ! Set privileged EXEC MD5 password
-enable secret [YOUR_PASSWORD]
+enable secret P@ssw0rd!
 
 ! Harden physical console line
 line console 0
