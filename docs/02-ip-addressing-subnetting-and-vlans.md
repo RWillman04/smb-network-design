@@ -5,7 +5,7 @@
 
 ---
 
-### 📋 Template Customization Parameters
+### Template Customization Parameters
 If you choose to modify the baseline IP schema, update the tokens below:
 * **Department Base Network:** `[YOUR_DEPT_SUPERNET]` *(Default: 192.168.0.0/16)*
 * **Server Farm Base Network:** `[YOUR_SERVER_SUPERNET]` *(Default: 172.16.0.0/24)*
