@@ -76,6 +76,4 @@ Every VLAN utilizes **three Layer 3 addresses** at the core:
 
 *Note: The inter-core switch link (Po1) is an 802.1Q Layer 2 trunk carrying all VLANs; OSPF adjacency between the core switches forms dynamically over the VLAN 99 SVI.*
 
-> 📸 **Screenshot Placeholder:**
-> `![Addressing Plan Spreadsheet](images/02-addressing-plan.png)`  
-> *Insert visual overview of your IP schema or subnet calculation spreadsheet.*
+
