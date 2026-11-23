@@ -1,48 +1,195 @@
-# 03 — Basic Device Configuration
+# 03 - Basic Device Hardening & Baseline Configuration
 
-**Status:** Not started.
+> **Phase 3 Implementation**  
+> *Applies security baselines, encrypted credentials, SSHv2, banners, and black-hole isolation on all five Cisco switches.*
 
-## Objective
+---
 
-Apply consistent baseline settings before configuring switching, routing, or security policies.
+### 📋 Template Customization Parameters
+Review and replace the following credentials and parameters before deployment:
+* **Admin Username:** `[YOUR_SSH_USER]` *(Default: `ecorpadmin`)*
+* **Privileged Password:** `[YOUR_PASSWORD]` *(Default: `P@ssw0rd!`)*
+* **DNS Domain Name:** `[YOUR_DOMAIN]` *(Default: `ecorp.local`)*
+* **MOTD Banner Text:** `[YOUR_MOTD_BANNER]` *(Default: `AUTHORIZED USERS ONLY. UNAUTHORIZED ACCESS IS PROHIBITED!`)*
 
-## Baseline Checklist
+---
 
-- [ ] Set a unique hostname on each device.
-- [ ] Disable DNS lookup for mistyped CLI commands where appropriate.
-- [ ] Configure a domain name for SSH key generation.
-- [ ] Configure local administrative authentication using non-default credentials.
-- [ ] Enable SSH and disable Telnet for management where supported.
-- [ ] Configure a management interface/address.
-- [ ] Configure time synchronization after the NTP service is available.
-- [ ] Save the configuration and export a sanitized copy.
+### 1. Lab Credentials Baseline
 
-## Configuration Record
+| Setting | Configuration Value | Security Purpose |
+| :--- | :--- | :--- |
+| **Enable Secret** | `[YOUR_PASSWORD]` | Type 5 MD5 hashed privileged EXEC access |
+| **Console Password** | `[YOUR_PASSWORD]` | Secures serial/telnet console lines |
+| **VTY Password** | Local User Auth | Disables plaintext line passwords in favor of local DB |
+| **SSH Username** | `[YOUR_SSH_USER]` (Privilege 15) | Full administrative role |
+| **SSH Domain** | `[YOUR_DOMAIN]` | Required to generate 2048-bit RSA keys |
 
-For each device, record:
-- Device name and image/version
-- Interfaces used
-- Management IP
-- Baseline commands applied
-- Verification commands and observed output
-- Any image-specific limitations
+---
 
-## Example Baseline
+### 2. Device Hostnames Configuration
+Apply to each respective switch to ensure proper identification:
 
-```text
+```cisco
+enable
 configure terminal
-hostname <DEVICE-NAME>
-no ip domain-lookup
-end
+hostname [DEVICE_HOSTNAME]
+exit
 write memory
 ```
 
-This is a template only. Confirm command support on the selected appliance before applying it.
+| Switch Hardware Role | Device Hostname |
+| :--- | :--- |
+| Core Multilayer Switch 1 | `L3-Multilayer-SW1` |
+| Core Multilayer Switch 2 | `L3-Multilayer-SW2` |
+| Access Switch 1 (Floors 1-2) | `L2-SW1` |
+| Access Switch 2 (IT & Admin) | `L2-SW2` |
+| Access Switch 3 (Server Farm) | `L2-SW3` |
 
-## Verification
+---
 
-Record the output or a concise result for:
-- `show running-config`
-- `show ip interface brief` (on supported Layer 3 devices)
-- `show version`
-- SSH login test from the approved management workstation
+### 3. Passwords, Console Security, and Service Encryption
+Apply this configuration block to **all five switches**:
+
+```cisco
+enable
+configure terminal
+
+! Encrypt console line password with Type 7
+service password-encryption
+
+! Set privileged EXEC MD5 password
+enable secret [YOUR_PASSWORD]
+
+! Harden physical console line
+line console 0
+ password [YOUR_PASSWORD]
+ login
+ exec-timeout 10 0
+ logging synchronous
+exit
+
+! Disable DNS typo lookups
+no ip domain-lookup
+exit
+write memory
+```
+
+---
+
+### 4. SSHv2 Remote Management Configuration
+Configure crypto keys and restrict VTY lines to SSH-only on **all five switches**:
+
+```cisco
+enable
+configure terminal
+
+! Define management domain name
+ip domain-name [YOUR_DOMAIN]
+
+! Create local administrator account with privilege 15
+username [YOUR_SSH_USER] privilege 15 secret [YOUR_PASSWORD]
+
+! Generate 2048-bit RSA key pair
+crypto key generate rsa modulus 2048
+
+! Enforce SSH Version 2 and modern ciphers
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+
+! Lock down VTY lines 0 through 4
+line vty 0 4
+ login local
+ transport input ssh
+ exec-timeout 10 0
+ logging synchronous
+exit
+do write
+```
+
+---
+
+### 5. Legal Warning Login Banner (MOTD)
+Apply a legally compliant, non-welcoming banner on **all five switches**:
+
+```cisco
+enable
+configure terminal
+banner motd # [YOUR_MOTD_BANNER] #
+no banner exec
+no banner login
+exit
+write memory
+```
+
+---
+
+### 6. Black Hole VLAN & Unused Port Shutdown
+To mitigate unauthorized physical access, unused ports are placed into a non-routed black hole VLAN (`999`) and administratively shut down.
+
+```cisco
+enable
+configure terminal
+
+! Create Black Hole VLAN on all switches
+vlan 999
+ name BLACK-HOLE
+exit
+```
+
+#### Unused Ports by Switch
+* **L3-Multilayer-SW1:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/1-3`, `Gi3/2`
+* **L3-Multilayer-SW2:** `Gi0/2-3`, `Gi1/1-3`, `Gi2/2-3`, `Gi3/3`
+* **L2-SW1:** `Gi0/2-3`, `Gi1/1-3`, `Gi2/0-3`, `Gi3/1`, `Gi3/3`
+* **L2-SW2:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/2-3`, `Gi3/3`
+* **L2-SW3:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/1-3`, `Gi3/1`, `Gi3/3`
+
+#### Example Application (`L3-Multilayer-SW1`):
+```cisco
+configure terminal
+interface range GigabitEthernet0/2-3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+
+interface range GigabitEthernet1/2-3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+
+interface range GigabitEthernet2/1-3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+
+interface GigabitEthernet3/2
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+exit
+do write
+```
+
+---
+
+### 7. Verification & Proof of Execution
+
+```cisco
+! Check general device running-config
+show running-config
+
+! Confirm SSH status
+show ip ssh
+
+! Confirm RSA keys are active
+show crypto key mypubkey rsa
+
+! Confirm disabled ports are in VLAN 999
+show interfaces status
+```
+
+> 📸 **Screenshot Placeholder:**
+> `![Switch SSH & Running Config Verification](images/03-switch-hardening-verify.png)`  
+> *Insert terminal screenshot showing `show ip ssh` and `show interfaces status`.*
