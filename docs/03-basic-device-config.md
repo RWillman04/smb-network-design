@@ -200,5 +200,7 @@ show interfaces status
  <img src="../images/HQ-Core-L3SW1 SSH.png" alt="SSH Verification" width="1000"/>
  #### SSH Key
  <img src="../images/HQ-Core-L3SW1 SSHKey.png" alt="SSH Key Verification" width="1000"/>
+ #### Interface Status
+  <img src="../images/HQ-Core-L3SW1 Interface Status.png" alt="SSH Key Verification" width="1000"/>
 > `![Switch SSH & Running Config Verification](images/03-switch-hardening-verify.png)`  
 > *Insert terminal screenshot showing `show ip ssh` and `show interfaces status`.*
