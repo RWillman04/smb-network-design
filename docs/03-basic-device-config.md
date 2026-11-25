@@ -190,9 +190,9 @@ show crypto key mypubkey rsa
 show interfaces status
 ```
 
-> **Screenshot Examples:**
-> #### HQ Core L3SW1
-> ##### Running-Config
+ **Screenshot Examples:**
+ #### HQ Core L3SW1
+ ##### Running-Config
 > <img src="../images/HQ-Core-L3SW1 Running-config1.png" alt="Project Screenshot" width="750"/>
 > <img src="../images/HQ-Core-L3SW1 Running-config2.png" alt="Project Screenshot" width="750"/>
 > <img src="../images/HQ-Core-L3SW1 Running-config3.png" alt="Project Screenshot" width="1000"/>
