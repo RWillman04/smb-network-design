@@ -195,6 +195,6 @@ show interfaces status
 > #####Running-Config
 > <img src="../images/HQ-Core-L3SW1 Running-config1.png" alt="Project Screenshot" width="750"/>
 > <img src="../images/HQ-Core-L3SW1 Running-config2.png" alt="Project Screenshot" width="750"/>
-> <img src="../images/HQ-Core-L3SW1 Running-config3.png" alt="Project Screenshot" width="750"/>
+> <img src="../images/HQ-Core-L3SW1 Running-config3.png" alt="Project Screenshot" width="1000"/>
 > `![Switch SSH & Running Config Verification](images/03-switch-hardening-verify.png)`  
 > *Insert terminal screenshot showing `show ip ssh` and `show interfaces status`.*
