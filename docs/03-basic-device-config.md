@@ -62,7 +62,7 @@ enable secret P@ssw0rd!
 
 ! Harden physical console line
 line console 0
- password P@ssword!
+ password P@ssw0rd!
  login
  exec-timeout 10 0
  logging synchronous
