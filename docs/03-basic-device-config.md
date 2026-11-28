@@ -16,7 +16,7 @@ The baseline configuration enforces:
 #### Parameter Configuration Block
 ```text
 [YOUR_DOMAIN]       = ecorp.local
-[YOUR_SSH_USER]     = ecorpadmin
+[YOUR_SSH_USER]     = RyanW
 [YOUR_PASSWORD]     = P@ssw0rd!
 ```
 
