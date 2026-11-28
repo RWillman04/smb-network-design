@@ -1,166 +1,328 @@
-# 06 - Inter-VLAN Routing and OSPF Dynamic Routing
+### 06 - Inter-VLAN Routing and OSPF
 
-> **Phase 4.3 Implementation**  
-> *Enables hardware IP routing, switch SVIs, routed pfSense uplinks, and OSPF Area 0.*
-
----
-
-### 📋 Template Customization Parameters
-* **OSPF Process ID:** `1`
-* **OSPF Area:** `0` (Single Backbone Area)
-* **L3-SW1 Router ID:** `1.1.1.1`
-* **L3-SW2 Router ID:** `2.2.2.2`
-* **pfSense Router ID:** `3.3.3.3`
+#### Overview
+This section establishes Layer 3 routing capabilities across the collapsed core infrastructure:
+1. Enabling IPv4 unicast routing on both core switches.
+2. Converting `Gi0/0` on both core switches into routed point-to-point links connected to the pfSense firewall.
+3. Creating Switched Virtual Interfaces (SVIs) for all department and management VLANs.
+4. Configuring Layer 2 switch management SVIs on VLAN 99 with appropriate default gateways.
+5. Deploying **OSPFv2 Area 0** to dynamically advertise internal subnets to the pfSense perimeter firewall.
 
 ---
 
-### 1. Enable IP Routing & Routed Uplinks
+#### Step 1: Enable IP Routing and Configure Routed Uplinks to pfSense
+
+##### On `HQ-Core-L3SW1`:
+Interface `Gi0/0` connects directly to pfSense `em1` on `10.0.0.0/30`.
 
 ```cisco
-! Execute on both Core Switches:
+enable
 configure terminal
-ip routing
-exit
 
-! L3-Multilayer-SW1 Gi3/3 to pfSense em3:
-interface Gi3/3
+ip routing
+
+interface GigabitEthernet 0/0
+ description Routed P2P Link to pfSense em1
  no switchport
  ip address 10.0.0.2 255.255.255.252
- description Link to pfSense-Firewall em3
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
  no shutdown
-exit
+ exit
 
-! L3-Multilayer-SW2 Gi3/2 to pfSense em2:
-interface Gi3/2
+do write memory
+```
+
+##### On `HQ-Core-L3SW2`:
+Interface `Gi0/0` connects directly to pfSense `em2` on `10.0.0.4/30`.
+
+```cisco
+enable
+configure terminal
+
+ip routing
+
+interface GigabitEthernet 0/0
+ description Routed P2P Link to pfSense em2
  no switchport
  ip address 10.0.0.6 255.255.255.252
- description Link to pfSense-Firewall em2
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
  no shutdown
-exit
+ exit
+
+do write memory
 ```
 
 ---
 
-### 2. Core Switched Virtual Interfaces (SVIs)
+#### Step 2: Configure Switched Virtual Interfaces (SVIs) on Core Switches
 
+##### On `HQ-Core-L3SW1`:
 ```cisco
-! Apply to L3-Multilayer-SW1:
+enable
+configure terminal
+
 interface Vlan10
- description HR Gateway
+ description HR SVI
  ip address 192.168.0.2 255.255.255.0
  no shutdown
-exit
+ exit
+
 interface Vlan20
- description Sales Gateway
+ description Sales SVI
  ip address 192.168.1.2 255.255.255.0
  no shutdown
-exit
+ exit
+
 interface Vlan30
- description Finance Gateway
+ description Finance SVI
  ip address 192.168.2.2 255.255.255.0
  no shutdown
-exit
+ exit
+
 interface Vlan40
- description IT Gateway
+ description IT SVI
  ip address 192.168.3.2 255.255.255.0
  no shutdown
-exit
+ exit
+
 interface Vlan50
- description Infrastructure Server Gateway
+ description Infrastructure SVI
  ip address 172.16.0.2 255.255.255.128
  no shutdown
-exit
+ exit
+
 interface Vlan60
- description Monitoring Server Gateway
+ description Monitoring SVI
  ip address 172.16.0.130 255.255.255.128
  no shutdown
-exit
+ exit
+
 interface Vlan99
- description Management Gateway
+ description Management SVI
  ip address 192.168.99.2 255.255.255.0
  no shutdown
-exit
+ exit
 
-! Apply matching .3 addresses to L3-Multilayer-SW2:
-! (Refer to Section 02 Addressing Table for full IP list)
+do write memory
 ```
 
-#### Layer 2 Access Switch Management SVIs:
+##### On `HQ-Core-L3SW2`:
 ```cisco
-! On L2-SW1 (.4), L2-SW2 (.5), L2-SW3 (.6):
-interface Vlan99
- ip address 192.168.99.[4|5|6] 255.255.255.0
+enable
+configure terminal
+
+interface Vlan10
+ description HR SVI
+ ip address 192.168.0.3 255.255.255.0
  no shutdown
-exit
-no ip routing
-ip default-gateway 192.168.99.1
+ exit
+
+interface Vlan20
+ description Sales SVI
+ ip address 192.168.1.3 255.255.255.0
+ no shutdown
+ exit
+
+interface Vlan30
+ description Finance SVI
+ ip address 192.168.2.3 255.255.255.0
+ no shutdown
+ exit
+
+interface Vlan40
+ description IT SVI
+ ip address 192.168.3.3 255.255.255.0
+ no shutdown
+ exit
+
+interface Vlan50
+ description Infrastructure SVI
+ ip address 172.16.0.3 255.255.255.128
+ no shutdown
+ exit
+
+interface Vlan60
+ description Monitoring SVI
+ ip address 172.16.0.131 255.255.255.128
+ no shutdown
+ exit
+
+interface Vlan99
+ description Management SVI
+ ip address 192.168.99.3 255.255.255.0
+ no shutdown
+ exit
+
+do write memory
 ```
 
 ---
 
-### 3. OSPF Area 0 Dynamic Routing Configuration
+#### Step 3: Configure Management SVIs on Access Switches
 
+##### On `Access-SW1`:
 ```cisco
-! On L3-Multilayer-SW1:
+enable
+configure terminal
+interface Vlan99
+ description Management SVI
+ ip address 192.168.99.4 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.99.1
+do write memory
+```
+
+##### On `Access-SW2`:
+```cisco
+enable
+configure terminal
+interface Vlan99
+ description Management SVI
+ ip address 192.168.99.5 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.99.1
+do write memory
+```
+
+##### On `Access-SW3`:
+```cisco
+enable
+configure terminal
+interface Vlan99
+ description Management SVI
+ ip address 192.168.99.6 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.99.1
+do write memory
+```
+
+---
+
+#### Step 4: Configure OSPFv2 Routing
+
+OSPF Process 1 is deployed in Backbone Area 0. All user and server access subnets are configured as **passive interfaces** to prevent unauthorized OSPF neighbor adjacency formation and reduce unnecessary multicast hello traffic.
+
+##### On `HQ-Core-L3SW1`:
+```cisco
+enable
+configure terminal
+
 router ospf 1
  router-id 1.1.1.1
- network 10.0.0.0 0.0.0.3 area 0
- network 192.168.0.0 0.0.0.255 area 0
- network 192.168.1.0 0.0.0.255 area 0
- network 192.168.2.0 0.0.0.255 area 0
- network 192.168.3.0 0.0.0.255 area 0
- network 172.16.0.0 0.0.0.127 area 0
- network 172.16.0.128 0.0.0.127 area 0
- network 192.168.99.0 0.0.0.255 area 0
+ log-adjacency-changes
  passive-interface Vlan10
  passive-interface Vlan20
  passive-interface Vlan30
  passive-interface Vlan40
  passive-interface Vlan50
  passive-interface Vlan60
-exit
-interface Gi3/3
- ip ospf network point-to-point
-exit
+ exit
 
-! On L3-Multilayer-SW2:
+interface GigabitEthernet 0/0
+ ip ospf 1 area 0
+ ip ospf network point-to-point
+ exit
+
+interface Vlan99
+ ip ospf 1 area 0
+ exit
+
+interface Vlan10
+ ip ospf 1 area 0
+ exit
+
+interface Vlan20
+ ip ospf 1 area 0
+ exit
+
+interface Vlan30
+ ip ospf 1 area 0
+ exit
+
+interface Vlan40
+ ip ospf 1 area 0
+ exit
+
+interface Vlan50
+ ip ospf 1 area 0
+ exit
+
+interface Vlan60
+ ip ospf 1 area 0
+ exit
+
+do write memory
+```
+
+##### On `HQ-Core-L3SW2`:
+```cisco
+enable
+configure terminal
+
 router ospf 1
  router-id 2.2.2.2
- network 10.0.0.4 0.0.0.3 area 0
- network 192.168.0.0 0.0.0.255 area 0
- network 192.168.1.0 0.0.0.255 area 0
- network 192.168.2.0 0.0.0.255 area 0
- network 192.168.3.0 0.0.0.255 area 0
- network 172.16.0.0 0.0.0.127 area 0
- network 172.16.0.128 0.0.0.127 area 0
- network 192.168.99.0 0.0.0.255 area 0
+ log-adjacency-changes
  passive-interface Vlan10
  passive-interface Vlan20
  passive-interface Vlan30
  passive-interface Vlan40
  passive-interface Vlan50
  passive-interface Vlan60
-exit
-interface Gi3/2
+ exit
+
+interface GigabitEthernet 0/0
+ ip ospf 1 area 0
  ip ospf network point-to-point
-exit
+ exit
+
+interface Vlan99
+ ip ospf 1 area 0
+ exit
+
+interface Vlan10
+ ip ospf 1 area 0
+ exit
+
+interface Vlan20
+ ip ospf 1 area 0
+ exit
+
+interface Vlan30
+ ip ospf 1 area 0
+ exit
+
+interface Vlan40
+ ip ospf 1 area 0
+ exit
+
+interface Vlan50
+ ip ospf 1 area 0
+ exit
+
+interface Vlan60
+ ip ospf 1 area 0
+ exit
+
+do write memory
 ```
 
 ---
 
-### 4. Verification Commands
-
+#### Verification & Screenshots
+Verify OSPF neighbor relationships and IP routing table:
 ```cisco
-! Check SVI statuses
-show ip interface brief
-
-! Check OSPF neighbor formation across VLAN 99 peer trunk
 show ip ospf neighbor
-
-! Check routing table
 show ip route ospf
 ```
 
-> 📸 **Screenshot Placeholder:**
-> `![OSPF Neighbor Table](images/06-ospf-neighbors.png)`  
-> *Insert terminal output of `show ip ospf neighbor` showing 2.2.2.2 as FULL.*
+![OSPF Routing Verification](images/06-ospf-routing.png)
+
+> **Screenshot Instructions:**  
+> Capture the terminal output of `show ip ospf neighbor` showing adjacency over VLAN 99 and `Gi0/0` in `FULL/ -` state. Save to `images/06-ospf-routing.png`.

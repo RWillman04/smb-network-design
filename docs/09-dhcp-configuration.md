@@ -1,30 +1,28 @@
-# 09 - Linux DHCP Server & Switch Relay (IP Helper)
+### 09 - Centralized DHCP and IP Helper Configuration
 
-> **Phase 4.6 Implementation**  
-> *Deploys ISC-DHCP server on Ubuntu Linux and configures Cisco `ip helper-address` on all department SVIs.*
-
----
-
-### 📋 Template Customization Parameters
-* **DHCP Server Host:** `Ubuntu-Infra-Server` (`172.16.0.5`)
-* **DHCP Pool Ranges:** `.11` to `.254` across VLANs 10, 20, 30, and 40
-* **Lease Time:** `86400` (24 hours)
+#### Overview
+This section details deploying centralized dynamic host configuration on the Linux server and configuring the Cisco core switches as DHCP relays:
+1. Assigning a persistent static IP to **Ubuntu-Server** (`172.16.0.5/25` on VLAN 50).
+2. Installing and configuring **isc-dhcp-server** with address pools for all departmental subnets.
+3. Configuring Cisco **IP Helper Addresses** (`ip helper-address 172.16.0.5`) on all user SVIs across both core switches.
 
 ---
 
-### 1. Ubuntu-Infra-Server Netplan Configuration
-Disable cloud-init network management to preserve static settings:
+#### Step 1: Configure Static IP on Ubuntu-Server
+
+Log in to `Ubuntu-Server` (connected to `Access-SW2` interface `Gi0/2`):
+
 ```bash
-sudo nano /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
-# Add line: network: {config: disabled}
-```
+# Disable cloud-init network configuration
+sudo bash -c 'echo "network: {config: disabled}" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg'
 
-Edit `/etc/netplan/50-cloud-init.yaml`:
-```yaml
+# Configure Netplan static addressing
+sudo tee /etc/netplan/50-cloud-init.yaml <<EOF
 network:
   version: 2
   ethernets:
     ens3:
+      dhcp4: no
       addresses:
         - 172.16.0.5/25
       routes:
@@ -32,85 +30,126 @@ network:
           via: 172.16.0.1
       nameservers:
         addresses:
+          - 172.16.0.5
           - 8.8.8.8
-          - 8.8.4.4
+EOF
+
+sudo chmod 600 /etc/netplan/50-cloud-init.yaml
+sudo netplan apply
+ip addr show ens3
 ```
-Apply Netplan: `sudo netplan apply`.
 
 ---
 
-### 2. ISC-DHCP-Server Installation & Pool Definition
-Install package:
+#### Step 2: Install and Configure `isc-dhcp-server`
+
 ```bash
-sudo apt update && sudo apt install isc-dhcp-server -y
-```
+sudo apt-get update
+sudo apt-get install -y isc-dhcp-server
 
-Set listening interface in `/etc/default/isc-dhcp-server`:
-```ini
-INTERFACESv4="ens3"
-```
+# Bind to ens3
+sudo sed -i 's/INTERFACESv4=""/INTERFACESv4="ens3"/' /etc/default/isc-dhcp-server
 
-Configure pools in `/etc/dhcp/dhcpd.conf`:
-```conf
-authoritative;
+# Configure DHCP Pools
+sudo tee /etc/dhcp/dhcpd.conf <<EOF
 default-lease-time 86400;
-max-lease-time 86400;
+max-lease-time 604800;
+authoritative;
 
-option domain-name "ecorp.local";
-option domain-name-servers 172.16.0.5;
-option ntp-servers 172.16.0.5;
+# Local Subnet (VLAN 50 Infrastructure)
+subnet 172.16.0.0 netmask 255.255.255.128 {
+  option routers 172.16.0.1;
+  option subnet-mask 255.255.255.128;
+  option domain-name "ecorp.local";
+  option domain-name-servers 172.16.0.5, 8.8.8.8;
+  option ntp-servers 172.16.0.5;
+}
 
-# VLAN 50 Infrastructure Subnet declaration (no pool)
-subnet 172.16.0.0 netmask 255.255.255.128 { }
-
-# Department Pools
+# VLAN 10 (HR)
 subnet 192.168.0.0 netmask 255.255.255.0 {
-    range 192.168.0.11 192.168.0.254;
-    option routers 192.168.0.1;
+  range 192.168.0.10 192.168.0.254;
+  option routers 192.168.0.1;
+  option subnet-mask 255.255.255.0;
+  option domain-name "ecorp.local";
+  option domain-name-servers 172.16.0.5, 8.8.8.8;
+  option ntp-servers 172.16.0.5;
 }
+
+# VLAN 20 (Sales)
 subnet 192.168.1.0 netmask 255.255.255.0 {
-    range 192.168.1.11 192.168.1.254;
-    option routers 192.168.1.1;
+  range 192.168.1.10 192.168.1.254;
+  option routers 192.168.1.1;
+  option subnet-mask 255.255.255.0;
+  option domain-name "ecorp.local";
+  option domain-name-servers 172.16.0.5, 8.8.8.8;
+  option ntp-servers 172.16.0.5;
 }
+
+# VLAN 30 (Finance)
 subnet 192.168.2.0 netmask 255.255.255.0 {
-    range 192.168.2.11 192.168.2.254;
-    option routers 192.168.2.1;
+  range 192.168.2.10 192.168.2.254;
+  option routers 192.168.2.1;
+  option subnet-mask 255.255.255.0;
+  option domain-name "ecorp.local";
+  option domain-name-servers 172.16.0.5, 8.8.8.8;
+  option ntp-servers 172.16.0.5;
 }
+
+# VLAN 40 (IT)
 subnet 192.168.3.0 netmask 255.255.255.0 {
-    range 192.168.3.11 192.168.3.254;
-    option routers 192.168.3.1;
+  range 192.168.3.10 192.168.3.254;
+  option routers 192.168.3.1;
+  option subnet-mask 255.255.255.0;
+  option domain-name "ecorp.local";
+  option domain-name-servers 172.16.0.5, 8.8.8.8;
+  option ntp-servers 172.16.0.5;
 }
+EOF
+
+sudo systemctl restart isc-dhcp-server
+sudo systemctl status isc-dhcp-server --no-pager
 ```
-Start service: `sudo systemctl restart isc-dhcp-server && sudo systemctl enable isc-dhcp-server`.
 
 ---
 
-### 3. Cisco DHCP Relay (`ip helper-address`)
-Apply helper address to department SVIs on **both core switches**:
+#### Step 3: Configure Cisco IP Helper Relay
 
+Because DHCP clients broadcast (`255.255.255.255`), routers and L3 switches block requests from crossing VLAN boundaries. Applying `ip helper-address 172.16.0.5` converts broadcasts into unicast packets routed to the Linux server.
+
+##### Apply to BOTH `HQ-Core-L3SW1` and `HQ-Core-L3SW2`:
 ```cisco
-! On L3-Multilayer-SW1 and L3-Multilayer-SW2:
+enable
+configure terminal
+
 interface Vlan10
  ip helper-address 172.16.0.5
-exit
+ exit
+
 interface Vlan20
  ip helper-address 172.16.0.5
-exit
+ exit
+
 interface Vlan30
  ip helper-address 172.16.0.5
-exit
+ exit
+
 interface Vlan40
  ip helper-address 172.16.0.5
-exit
-do write
+ exit
+
+do write memory
 ```
 
 ---
 
-### 4. Verification
-* On VPCS workstations: Execute `ip dhcp` and confirm dynamic IP, mask, and gateway lease.
-* Check active leases on server: `cat /var/lib/dhcp/dhcpd.leases`.
+#### Verification & Screenshots
+From client workstations (`HR-PC`, `Sales-PC`, `Finance-PC`), execute:
+```text
+ip dhcp
+show ip
+```
 
-> 📸 **Screenshot Placeholder:**
-> `![VPCS DHCP Acquisition](images/09-vpcs-dhcp-lease.png)`  
-> *Insert terminal output of VPCS `show ip` after successful DHCP acquisition.*
+![DHCP Lease Verification](images/09-dhcp-lease.png)
+
+> **Screenshot Instructions:**  
+> Capture successful DHCP lease acquisition on `HR-PC` showing IP `192.168.0.10`, gateway `192.168.0.1`, and DNS `172.16.0.5`. Save to `images/09-dhcp-lease.png`.

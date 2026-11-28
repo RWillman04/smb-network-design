@@ -1,20 +1,15 @@
-# 04 - VLAN Configuration and Port Security
+### 04 - VLAN Configuration and Port Security
 
-> **Phase 4.1 Implementation**  
-> *Configures 802.1Q trunking, native VLAN security, access ports, and sticky MAC port security.*
-
----
-
-### 📋 Template Customization Parameters
-* **Native VLAN:** `[YOUR_NATIVE_VLAN]` *(Default: `666`)*
-* **Allowed Trunk VLAN List:** `10,20,30,40,50,60,99,666`
-* **Port Security Violation Action:** `shutdown` *(Places port in `err-disabled`)*
-* **Max MAC Addresses per Access Port:** `1`
+#### Overview
+This section details:
+1. Creating all required enterprise VLANs on all five switches.
+2. Configuring 802.1Q trunk ports on core-to-access uplinks, setting **Native VLAN 666**, and pruning VLANs 1 and 999.
+3. Configuring access ports for end-user workstations, servers, and admin machines.
+4. Implementing Layer 2 **Port Security** on end-user access ports with sticky MAC learning and violation shutdown.
 
 ---
 
-### 1. VLAN Database Creation
-Create the required broadcast domains on **all five switches**:
+#### Step 1: Create VLAN Database (Apply to All 5 Switches)
 
 ```cisco
 enable
@@ -36,153 +31,228 @@ vlan 99
  name MANAGEMENT
 vlan 666
  name NATIVE
+vlan 999
+ name BLACK-HOLE
 exit
-do write
+do write memory
+```
+
+Verify with:
+```cisco
+show vlan brief
 ```
 
 ---
 
-### 2. Single Trunk Port Configuration
-Configure single link trunks between switches. Enforce explicit dot1q encapsulation, set the native VLAN to 666, and prune unused VLANs (including VLAN 1 and VLAN 999):
+#### Step 2: Configure Core-to-Access 802.1Q Trunk Ports
 
-#### `L3-Multilayer-SW1` (Gi2/0 -> L2-SW3):
+##### On `HQ-Core-L3SW1`:
+Uplinks connecting to Access-SW1 (`Gi0/2`), Access-SW2 (`Gi0/3`), and Access-SW3 (`Gi1/0`):
+*(Note: Core-to-core links `Gi0/1` and `Gi1/1` are configured under EtherChannel in Module 05).*
+
 ```cisco
-interface Gi2/0
+enable
+configure terminal
+
+interface range GigabitEthernet 0/2, GigabitEthernet 0/3, GigabitEthernet 1/0
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1
- switchport trunk allowed vlan remove 999
+ switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
+ exit
+
+do write memory
 ```
 
-#### `L3-Multilayer-SW2` (Gi1/0 -> L2-SW1):
+##### On `HQ-Core-L3SW2`:
+Uplinks connecting to Access-SW1 (`Gi0/2`), Access-SW2 (`Gi0/3`), and Access-SW3 (`Gi1/0`):
+
 ```cisco
-interface Gi1/0
+enable
+configure terminal
+
+interface range GigabitEthernet 0/2, GigabitEthernet 0/3, GigabitEthernet 1/0
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1
- switchport trunk allowed vlan remove 999
+ switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
+ exit
+
+do write memory
 ```
 
-#### `L2-SW1` (Gi1/0 -> L3-Multilayer-SW2):
+##### On `Access-SW1`:
+Uplinks connecting to Core 1 (`Gi0/0`) and Core 2 (`Gi0/1`):
+
 ```cisco
-interface Gi1/0
+enable
+configure terminal
+
+interface range GigabitEthernet 0/0 - 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1
- switchport trunk allowed vlan remove 999
+ switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
+ exit
+
+do write memory
 ```
 
-#### `L2-SW3` (Gi2/0 -> L3-Multilayer-SW1):
+##### On `Access-SW2`:
+Uplinks connecting to Core 1 (`Gi0/0`) and Core 2 (`Gi0/1`):
+
 ```cisco
-interface Gi2/0
+enable
+configure terminal
+
+interface range GigabitEthernet 0/0 - 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1
- switchport trunk allowed vlan remove 999
+ switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
+ exit
+
+do write memory
+```
+
+##### On `Access-SW3`:
+Uplinks connecting to Core 1 (`Gi0/0`) and Core 2 (`Gi0/1`):
+
+```cisco
+enable
+configure terminal
+
+interface range GigabitEthernet 0/0 - 1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan remove 1,999
+ switchport trunk native vlan 666
+ no shutdown
+ exit
+
+do write memory
 ```
 
 ---
 
-### 3. Access Port Configuration
+#### Step 3: Configure Access Ports and Port Security
 
-#### `L2-SW1` (HR & Sales):
+##### On `Access-SW1` (Workstations):
+* `Gi0/3`: HR-PC (VLAN 10)
+* `Gi1/0`: Sales-PC (VLAN 20)
+* `Gi1/1`: Finance-PC (VLAN 30)
+
 ```cisco
-interface Gi3/0
+enable
+configure terminal
+
+! HR-PC
+interface GigabitEthernet 0/3
+ description HR-PC Access Port
  switchport mode access
  switchport access vlan 10
- no shutdown
-exit
-
-interface Gi3/2
- switchport mode access
- switchport access vlan 20
- no shutdown
-exit
-```
-
-#### `L2-SW2` (Finance, IT & Admin):
-```cisco
-interface Gi3/0
- switchport mode access
- switchport access vlan 30
- no shutdown
-exit
-
-interface Gi3/2
- switchport mode access
- switchport access vlan 40
- no shutdown
-exit
-
-interface Gi3/1
- switchport mode access
- switchport access vlan 99
- no shutdown
-exit
-```
-
-#### `L2-SW3` (Servers):
-```cisco
-interface Gi3/0
- switchport mode access
- switchport access vlan 50
- no shutdown
-exit
-
-interface Gi3/2
- switchport mode access
- switchport access vlan 60
- no shutdown
-exit
-```
-
----
-
-### 4. Access Port Security Configuration
-Enable sticky MAC learning, limit the port to 1 host, and set violation action to shutdown on all access ports:
-
-```cisco
-! Apply to access interfaces on L2-SW1, L2-SW2, and L2-SW3:
-interface [ACCESS_INTERFACE]
  switchport port-security
  switchport port-security maximum 1
  switchport port-security mac-address sticky
  switchport port-security violation shutdown
-exit
+ no shutdown
+ exit
+
+! Sales-PC
+interface GigabitEthernet 1/0
+ description Sales-PC Access Port
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ no shutdown
+ exit
+
+! Finance-PC
+interface GigabitEthernet 1/1
+ description Finance-PC Access Port
+ switchport mode access
+ switchport access vlan 30
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ no shutdown
+ exit
+
+do write memory
+```
+
+##### On `Access-SW2` (Servers):
+* `Gi0/2`: Ubuntu-Server (VLAN 50)
+* `Gi0/3`: Ubuntu-Mon-Server (VLAN 60)
+
+```cisco
+enable
+configure terminal
+
+! Ubuntu-Server (DHCP, DNS, NTP, HTTP)
+interface GigabitEthernet 0/2
+ description Ubuntu-Server Infrastructure
+ switchport mode access
+ switchport access vlan 50
+ no shutdown
+ exit
+
+! Ubuntu-Mon-Server (Syslog, SNMP)
+interface GigabitEthernet 0/3
+ description Ubuntu-Mon-Server Monitoring
+ switchport mode access
+ switchport access vlan 60
+ no shutdown
+ exit
+
+do write memory
+```
+
+##### On `Access-SW3` (Admin Station):
+* `Gi0/2`: Ubuntu-Admin-PC (VLAN 99)
+
+```cisco
+enable
+configure terminal
+
+interface GigabitEthernet 0/2
+ description Ubuntu-Admin-PC Management Station
+ switchport mode access
+ switchport access vlan 99
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ no shutdown
+ exit
+
+do write memory
 ```
 
 ---
 
-### 5. Verification Commands
-
+#### Verification & Screenshots
+Verify trunks and port security tables:
 ```cisco
-! Verify VLAN database
-show vlan brief
-
-! Verify active trunks and pruned native VLANs
 show interfaces trunk
-
-! Verify port security status and violation triggers
 show port-security
 show port-security address
 ```
 
-> 📸 **Screenshot Placeholder:**
-> `![VLAN and Port Security Output](images/04-vlan-port-security.png)`  
-> *Insert terminal output of `show vlan brief` and `show interfaces trunk`.*
+![Trunk and Port Security Verification](images/04-vlan-port-security.png)
+
+> **Screenshot Instructions:**  
+> Capture terminal output of `show interfaces trunk` on Core 1 and `show port-security` on Access-SW1 showing sticky MAC addresses. Save to `images/04-vlan-port-security.png`.

@@ -1,204 +1,207 @@
-# 03 - Basic Device Hardening & Baseline Configuration
+### 03 - Basic Device Configuration
 
-> **Phase 3 Implementation**  
-> *Applies security baselines, encrypted credentials, SSHv2, banners, and black-hole isolation on all five Cisco switches.*
+#### Overview
+This section details the baseline hardening and administrative configuration applied to all five Cisco switches (`HQ-Core-L3SW1`, `HQ-Core-L3SW2`, `Access-SW1`, `Access-SW2`, and `Access-SW3`). Baseline configuration must be committed before applying Layer 2 or Layer 3 configurations.
 
----
-
-### Template Customization Parameters
-Review and replace the following credentials and parameters before deployment:
-* **Admin Username:** `[YOUR_SSH_USER]` *(Default: `RyanW`)*
-* **Privileged Password:** `[YOUR_PASSWORD]` *(Default: `P@ssw0rd!`)*
-* **DNS Domain Name:** `[YOUR_DOMAIN]` *(Default: `ecorp.local`)*
-* **MOTD Banner Text:** `[YOUR_MOTD_BANNER]` *(Default: `AUTHORIZED USERS ONLY. UNAUTHORIZED ACCESS IS PROHIBITED!`)*
-
----
-
-### 1. Lab Credentials Baseline
-
-| Setting | Configuration Value | Security Purpose |
-| :--- | :--- | :--- |
-| **Enable Secret** | `[YOUR_PASSWORD]` | Type 5 MD5 hashed privileged EXEC access |
-| **Console Password** | `[YOUR_PASSWORD]` | Secures serial/telnet console lines |
-| **VTY Password** | Local User Auth | Disables plaintext line passwords in favor of local DB |
-| **SSH Username** | `[YOUR_SSH_USER]` (Privilege 15) | Full administrative role |
-| **SSH Domain** | `[YOUR_DOMAIN]` | Required to generate 2048-bit RSA keys |
+The baseline configuration enforces:
+1. Standardized device hostnames.
+2. Encrypted privileged EXEC access and local authentication.
+3. Console port hardening and synchronous logging.
+4. Secure Shell (SSHv2) with RSA 2048-bit encryption keys.
+5. Mandatory legal login warning banners.
+6. Black hole parking (`VLAN 999`) and administrative shutdown of unused ports.
 
 ---
 
-### 2. Device Hostnames Configuration
-Apply to each respective switch to ensure proper identification:
-
-```cisco
-enable
-configure terminal
-hostname [DEVICE_HOSTNAME]
-exit
-write memory
+#### Parameter Configuration Block
+```text
+[YOUR_DOMAIN]       = ecorp.local
+[YOUR_SSH_USER]     = ecorpadmin
+[YOUR_PASSWORD]     = P@ssw0rd!
 ```
 
-| Switch Hardware Role | Device Hostname |
-| :--- | :--- |
-| Core Multilayer Switch 1 | `L3-Multilayer-SW1` |
-| Core Multilayer Switch 2 | `L3-Multilayer-SW2` |
-| Access Switch 1 (Floors 1-2) | `L2-SW1` |
-| Access Switch 2 (IT & Admin) | `L2-SW2` |
-| Access Switch 3 (Server Farm) | `L2-SW3` |
-
 ---
 
-### 3. Passwords, Console Security, and Service Encryption
-Apply this configuration block to **all five switches**:
+#### Step 1: Apply Baseline Configuration (All Switches)
+
+Execute the following commands on each switch, replacing the hostname appropriately:
 
 ```cisco
 enable
 configure terminal
 
-! Encrypt console line password with Type 7
+! 1. Hostname (Set per switch: HQ-Core-L3SW1, HQ-Core-L3SW2, Access-SW1, Access-SW2, Access-SW3)
+hostname [DEVICE_HOSTNAME]
+
+! 2. Prevent DNS lookup timeouts on mistyped commands
+no ip domain-lookup
+
+! 3. Privilege & Password Hardening
+enable secret [YOUR_PASSWORD]
 service password-encryption
 
-! Set privileged EXEC MD5 password
-enable secret P@ssw0rd!
-
-! Harden physical console line
+! 4. Console Port Hardening
 line console 0
- password P@ssw0rd!
+ password [YOUR_PASSWORD]
  login
  exec-timeout 10 0
  logging synchronous
-exit
+ exit
 
-! Disable DNS typo lookups
-no ip domain-lookup
-exit
-write memory
-```
-
----
-
-### 4. SSHv2 Remote Management Configuration
-Configure crypto keys and restrict VTY lines to SSH-only on **all five switches**:
-
-```cisco
-enable
-configure terminal
-
-! Define management domain name
-ip domain-name ecorp.local
-
-! Create local administrator account with privilege 15
-username RyanW privilege 15 secret P@ssw0rd!
-
-! Generate 2048-bit RSA key pair
+! 5. SSHv2 Configuration
+ip domain-name [YOUR_DOMAIN]
 crypto key generate rsa modulus 2048
-
-! Enforce SSH Version 2 and modern ciphers
 ip ssh version 2
-ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+username [YOUR_SSH_USER] privilege 15 secret [YOUR_PASSWORD]
 
-! Lock down VTY lines 0 through 4
 line vty 0 4
- login local
  transport input ssh
+ login local
  exec-timeout 10 0
  logging synchronous
-exit
-do write
-```
+ exit
 
----
+line vty 5 15
+ transport input ssh
+ login local
+ exec-timeout 10 0
+ logging synchronous
+ exit
 
-### 5. Legal Warning Login Banner (MOTD)
-Apply a legally compliant, non-welcoming banner on **all five switches**:
+! 6. Legal Login MOTD Banner
+banner motd ^C
+======================================================================
+                         AUTHORIZED ACCESS ONLY                       
+  Unauthorized access to this enterprise device is strictly prohibited.
+  All activities are monitored and logged. Disconnect immediately if 
+  you are not an authorized network administrator.
+======================================================================
+^C
 
-```cisco
-enable
-configure terminal
-banner motd # Authorized Users Only! Unauthorized Access Is Prohibited! #
-no banner exec
-no banner login
 exit
 write memory
 ```
 
 ---
 
-### 6. Black Hole VLAN & Unused Port Shutdown
-To mitigate unauthorized physical access, unused ports are placed into a non-routed black hole VLAN (`999`) and administratively shut down.
+#### Step 2: Unused Port Hardening & Black Hole Assignment
+Unused ports represent potential physical security vulnerabilities. In accordance with the topology, unused ports are parked into **VLAN 999 (BLACK-HOLE)** and administratively shut down.
+
+##### On `HQ-Core-L3SW1`:
+Used ports: `Gi0/0` (pfSense), `Gi0/1` (Core2), `Gi0/2` (Acc1), `Gi0/3` (Acc2), `Gi1/0` (Acc3), `Gi1/1` (Core2).  
+Unused ports: `Gi1/2 - 3`, `Gi2/0 - 3`, `Gi3/0 - 3`.
 
 ```cisco
 enable
 configure terminal
 
-! Create Black Hole VLAN on all switches
 vlan 999
  name BLACK-HOLE
-exit
+ exit
+
+interface range GigabitEthernet 1/2 - 3, GigabitEthernet 2/0 - 3, GigabitEthernet 3/0 - 3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+
+do write memory
 ```
 
-#### Unused Ports by Switch
-* **L3-Multilayer-SW1:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/1-3`, `Gi3/2`
-* **L3-Multilayer-SW2:** `Gi0/2-3`, `Gi1/1-3`, `Gi2/2-3`, `Gi3/3`
-* **L2-SW1:** `Gi0/2-3`, `Gi1/1-3`, `Gi2/0-3`, `Gi3/1`, `Gi3/3`
-* **L2-SW2:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/2-3`, `Gi3/3`
-* **L2-SW3:** `Gi0/2-3`, `Gi1/2-3`, `Gi2/1-3`, `Gi3/1`, `Gi3/3`
+##### On `HQ-Core-L3SW2`:
+Used ports: `Gi0/0` (pfSense), `Gi0/1` (Core1), `Gi0/2` (Acc1), `Gi0/3` (Acc2), `Gi1/0` (Acc3), `Gi1/1` (Core1).  
+Unused ports: `Gi1/2 - 3`, `Gi2/0 - 3`, `Gi3/0 - 3`.
 
-#### Example Application (`L3-Multilayer-SW1`):
 ```cisco
+enable
 configure terminal
-interface range GigabitEthernet0/2-3
- switchport mode access
- switchport access vlan 999
- shutdown
-exit
 
-interface range GigabitEthernet1/2-3
- switchport mode access
- switchport access vlan 999
- shutdown
-exit
+vlan 999
+ name BLACK-HOLE
+ exit
 
-interface range GigabitEthernet2/1-3
+interface range GigabitEthernet 1/2 - 3, GigabitEthernet 2/0 - 3, GigabitEthernet 3/0 - 3
  switchport mode access
  switchport access vlan 999
  shutdown
-exit
+ exit
 
-interface GigabitEthernet3/2
+do write memory
+```
+
+##### On `Access-SW1`:
+Used ports: `Gi0/0` (Core1), `Gi0/1` (Core2), `Gi0/3` (HR-PC), `Gi1/0` (Sales-PC), `Gi1/1` (Finance-PC).  
+Unused ports: `Gi0/2`, `Gi1/2 - 3`, `Gi2/0 - 3`, `Gi3/0 - 3`.
+
+```cisco
+enable
+configure terminal
+
+vlan 999
+ name BLACK-HOLE
+ exit
+
+interface range GigabitEthernet 0/2, GigabitEthernet 1/2 - 3, GigabitEthernet 2/0 - 3, GigabitEthernet 3/0 - 3
  switchport mode access
  switchport access vlan 999
  shutdown
-exit
-do write
+ exit
+
+do write memory
+```
+
+##### On `Access-SW2`:
+Used ports: `Gi0/0` (Core1), `Gi0/1` (Core2), `Gi0/2` (Ubuntu-Server), `Gi0/3` (Ubuntu-Mon-Server).  
+Unused ports: `Gi1/0 - 3`, `Gi2/0 - 3`, `Gi3/0 - 3`.
+
+```cisco
+enable
+configure terminal
+
+vlan 999
+ name BLACK-HOLE
+ exit
+
+interface range GigabitEthernet 1/0 - 3, GigabitEthernet 2/0 - 3, GigabitEthernet 3/0 - 3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+
+do write memory
+```
+
+##### On `Access-SW3`:
+Used ports: `Gi0/0` (Core1), `Gi0/1` (Core2), `Gi0/2` (Ubuntu-Admin-PC).  
+Unused ports: `Gi0/3`, `Gi1/0 - 3`, `Gi2/0 - 3`, `Gi3/0 - 3`.
+
+```cisco
+enable
+configure terminal
+
+vlan 999
+ name BLACK-HOLE
+ exit
+
+interface range GigabitEthernet 0/3, GigabitEthernet 1/0 - 3, GigabitEthernet 2/0 - 3, GigabitEthernet 3/0 - 3
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+ exit
+
+do write memory
 ```
 
 ---
 
-### 7. Verification & Proof of Execution
-
+#### Verification & Screenshots
+Verify SSH operation and interface shutdown status on all switches:
 ```cisco
-! Check general device running-config
-show running-config
-
-! Confirm SSH status
 show ip ssh
-
-! Confirm RSA keys are active
-show crypto key mypubkey rsa
-
-! Confirm disabled ports are in VLAN 999
-show interfaces status
+show ip interface brief | include down
 ```
 
- **Screenshot Examples:**
- #### HQ Core L3SW1
- ##### Running-Config
-> <img src="../images/HQ-Core-L3SW1 Running-config1.png" alt="Running Config 1" width="750"/>
-> <img src="../images/HQ-Core-L3SW1 Running-config2.png" alt="Running Config 2" width="750"/>
-> <img src="../images/HQ-Core-L3SW1 Running-config3.png" alt="Running Config 3" width="1000"/>
-#### SSH
- <img src="../images/HQ-Core-L3SW1 SSH.png" alt="SSH Verification" width="1000"/>
- #### SSH Key
- <img src="../images/HQ-Core-L3SW1 SSHKey.png" alt="SSH Key Verification" width="1000"/>
- #### Interface Status
-  <img src="../images/HQ-Core-L3SW1 Interface Status.png" alt="SSH Key Verification" width="1000"/>
+![Switch Baseline Verification](images/03-switch-baseline.png)
+
+> **Screenshot Instructions:**  
+> Capture the terminal output of `show ip ssh` and `show ip interface brief` demonstrating that SSHv2 is enabled and unused interfaces are in `administratively down` state. Save to `images/03-switch-baseline.png`.

@@ -1,213 +1,159 @@
-# 05 - EtherChannel and Spanning Tree (Rapid PVST+)
+### 05 - EtherChannel and Spanning Tree Configuration
 
-> **Phase 4.2 Implementation**  
-> *Deploys LACP EtherChannel bundles, Rapid PVST+ root bridge alignment, PortFast, and BPDU Guard.*
-
----
-
-### 📋 Template Customization Parameters
-* **EtherChannel Protocol:** 802.3ad LACP (`active` / `passive`)
-* **Core Primary Root Priority:** `4096`
-* **Core Secondary Root Priority:** `8192`
-* **Access STP Priority:** `32768` (Default)
+#### Overview
+This module configures:
+1. **LACP (802.3ad) EtherChannel (Port-Channel 1)** across physical links `Gi0/1` and `Gi1/1` between `HQ-Core-L3SW1` and `HQ-Core-L3SW2`.
+2. **Rapid PVST+ (Rapid Spanning Tree)** across all switches to prevent bridging loops while guaranteeing deterministic forwarding paths aligned with HSRP gateway priorities.
+3. Access port optimization with **PortFast** and **BPDU Guard** on all endpoint interfaces.
 
 ---
 
-### 1. EtherChannel Bundles Matrix
+#### Step 1: Configure Core-to-Core EtherChannel (Po1)
 
-| Channel Group | Switch A | Physical Ports | Switch B | Physical Ports | LACP Mode (A / B) | Allowed VLANs |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Po1** | L3-SW1 | Gi3/0-1 | L3-SW2 | Gi3/0-1 | `active` / `passive` | 10,20,30,40,50,60,99,666 |
-| **Po2** | L3-SW1 | Gi0/0-1 | L2-SW1 | Gi0/0-1 | `active` / `passive` | 10,20,30,40,50,60,99,666 |
-| **Po3** | L3-SW1 | Gi1/0-1 | L2-SW2 | Gi1/0-1 | `active` / `passive` | 10,20,30,40,50,60,99,666 |
-| **Po4** | L3-SW2 | Gi2/0-1 | L2-SW2 | Gi2/0-1 | `active` / `passive` | 10,20,30,40,50,60,99,666 |
-| **Po5** | L3-SW2 | Gi0/0-1 | L2-SW3 | Gi0/0-1 | `active` / `passive` | 10,20,30,40,50,60,99,666 |
-| **Po6** | L2-SW2 | Gi0/0-1 | L2-SW3 | Gi1/0-1 | `active` / `passive` | 40,50,60,99,666 (IT to Servers) |
+The physical topology specifies `Gi0/1` and `Gi1/1` as the core-to-core link members. We configure LACP negotiation using `mode active` on Core 1 and `mode passive` on Core 2.
 
----
-
-### 2. EtherChannel Configuration Commands
-
-#### `L3-Multilayer-SW1`:
+##### On `HQ-Core-L3SW1`:
 ```cisco
+enable
 configure terminal
 
-! Po1 to L3-SW2
-interface range Gi3/0-1
+interface range GigabitEthernet 0/1, GigabitEthernet 1/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan remove 1,999
+ switchport trunk native vlan 666
  channel-group 1 mode active
  no shutdown
-exit
+ exit
 
-! Po2 to L2-SW1
-interface range Gi0/0-1
- channel-group 2 mode active
- no shutdown
-exit
-
-! Po3 to L2-SW2
-interface range Gi1/0-1
- channel-group 3 mode active
- no shutdown
-exit
-
-! Configure trunking on Port-Channels
-interface range port-channel 1 - 3
+interface Port-channel 1
+ description Core-to-Core LACP Peer Trunk
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
-do write
+ exit
+
+do write memory
 ```
 
-#### `L3-Multilayer-SW2`:
+##### On `HQ-Core-L3SW2`:
 ```cisco
+enable
 configure terminal
 
-interface range Gi3/0-1
+interface range GigabitEthernet 0/1, GigabitEthernet 1/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan remove 1,999
+ switchport trunk native vlan 666
  channel-group 1 mode passive
  no shutdown
-exit
+ exit
 
-interface range Gi2/0-1
- channel-group 4 mode active
- no shutdown
-exit
-
-interface range Gi0/0-1
- channel-group 5 mode active
- no shutdown
-exit
-
-interface range port-channel 1, port-channel 4, port-channel 5
+interface Port-channel 1
+ description Core-to-Core LACP Peer Trunk
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,40,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
-exit
-do write
-```
+ exit
 
-#### Access Switches (`L2-SW1`, `L2-SW2`, `L2-SW3`):
-```cisco
-! On L2-SW1:
-interface range Gi0/0-1
- channel-group 2 mode passive
- no shutdown
-exit
-interface port-channel 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1,999
- switchport trunk native vlan 666
- no shutdown
-exit
-
-! On L2-SW2 (Note Po6 restricted allowed VLANs):
-interface range Gi1/0-1
- channel-group 3 mode passive
- no shutdown
-exit
-interface range Gi2/0-1
- channel-group 4 mode passive
- no shutdown
-exit
-interface range Gi0/0-1
- channel-group 6 mode active
- no shutdown
-exit
-interface range port-channel 3 - 4
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1,999
- switchport trunk native vlan 666
- no shutdown
-exit
-interface port-channel 6
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 40,50,60,99,666
- switchport trunk allowed vlan remove 1,999
- switchport trunk native vlan 666
- no shutdown
-exit
-
-! On L2-SW3:
-interface range Gi0/0-1
- channel-group 5 mode passive
- no shutdown
-exit
-interface range Gi1/0-1
- channel-group 6 mode passive
- no shutdown
-exit
-interface port-channel 5
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
- switchport trunk allowed vlan remove 1,999
- switchport trunk native vlan 666
- no shutdown
-exit
-interface port-channel 6
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk allowed vlan 40,50,60,99,666
- switchport trunk allowed vlan remove 1,999
- switchport trunk native vlan 666
- no shutdown
-exit
+do write memory
 ```
 
 ---
 
-### 3. Spanning Tree Protocol (Rapid PVST+) Configuration
+#### Step 2: Configure Spanning Tree (Rapid PVST+)
 
-#### 1. Enable Rapid PVST+ on **all five switches**:
+To eliminate sub-optimal spanning tree blocking and align Layer 2 root bridges with HSRP active gateways:
+* **HQ-Core-L3SW1** is Primary Root (`priority 4096`) for VLANs 10, 20, 30, 99 and Secondary Root (`priority 8192`) for VLANs 40, 50, 60.
+* **HQ-Core-L3SW2** is Primary Root (`priority 4096`) for VLANs 40, 50, 60 and Secondary Root (`priority 8192`) for VLANs 10, 20, 30, 99.
+* Access switches run the standard default priority (`32768`).
+
+##### Apply to ALL 5 Switches:
 ```cisco
+enable
+configure terminal
 spanning-tree mode rapid-pvst
+exit
 ```
 
-#### 2. Root Bridge Alignment on Core Switches:
-
+##### On `HQ-Core-L3SW1`:
 ```cisco
-! L3-Multilayer-SW1 (Primary Root for VLANs 10,20,30,99):
+enable
+configure terminal
 spanning-tree vlan 10,20,30,99 priority 4096
 spanning-tree vlan 40,50,60 priority 8192
-
-! L3-Multilayer-SW2 (Primary Root for VLANs 40,50,60):
-spanning-tree vlan 40,50,60 priority 4096
-spanning-tree vlan 10,20,30,99 priority 8192
+exit
+do write memory
 ```
 
-#### 3. PortFast & BPDU Guard on End-Device Access Ports:
-Apply to end-host ports on `L2-SW1`, `L2-SW2`, and `L2-SW3`:
-
+##### On `HQ-Core-L3SW2`:
 ```cisco
-interface [ACCESS_INTERFACE]
- spanning-tree portfast
- spanning-tree bpduguard enable
+enable
+configure terminal
+spanning-tree vlan 40,50,60 priority 4096
+spanning-tree vlan 10,20,30,99 priority 8192
 exit
+do write memory
 ```
 
 ---
 
-### 4. Verification Commands
+#### Step 3: Configure PortFast and BPDU Guard on Access Ports
 
+PortFast bypasses listening/learning delays on edge ports. BPDU Guard immediately error-disables an access port if an unauthorized bridge or rogue switch is connected.
+
+##### On `Access-SW1`:
 ```cisco
-! Check LACP bundle negotiation and flags (should show 'SU' and 'P')
-show etherchannel summary
-
-! Confirm root bridge elections per VLAN
-show spanning-tree summary
+enable
+configure terminal
+interface range GigabitEthernet 0/3, GigabitEthernet 1/0 - 1
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+do write memory
 ```
 
-> 📸 **Screenshot Placeholder:**
-> `![EtherChannel Summary](images/05-etherchannel-summary.png)`  
-> *Insert terminal output of `show etherchannel summary` on Core SW1.*
+##### On `Access-SW2`:
+```cisco
+enable
+configure terminal
+interface range GigabitEthernet 0/2 - 3
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+do write memory
+```
+
+##### On `Access-SW3`:
+```cisco
+enable
+configure terminal
+interface GigabitEthernet 0/2
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+do write memory
+```
+
+---
+
+#### Verification & Screenshots
+Verify EtherChannel bundle status and Spanning Tree root bridge election:
+```cisco
+show etherchannel summary
+show spanning-tree root
+```
+
+![EtherChannel and STP Verification](images/05-etherchannel-stp.png)
+
+> **Screenshot Instructions:**  
+> Capture the output of `show etherchannel summary` showing Port-channel 1 with flags `(SU)` and member ports `(P)`, alongside `show spanning-tree root`. Save to `images/05-etherchannel-stp.png`.

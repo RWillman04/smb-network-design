@@ -1,101 +1,101 @@
-# 10 - Internal Infrastructure Services (DNS, NTP, HTTP)
+### 10 - Infrastructure Services (DNS, NTP, and HTTP)
 
-> **Phase 4.7 Implementation**  
-> *Deploys internal authoritative DNS (BIND9), local NTP time synchronization (Chrony), and Intranet HTTP (Apache2) on Ubuntu.*
-
----
-
-### 📋 Template Customization Parameters
-* **Server IP:** `172.16.0.5` (`Ubuntu-Infra-Server`)
-* **Internal Domain Name:** `[YOUR_DOMAIN]` *(Default: `ecorp.local`)*
-* **Upstream DNS Forwarders:** `8.8.8.8`, `8.8.4.4`
+#### Overview
+This module configures essential enterprise infrastructure services on **Ubuntu-Server** (172.16.0.5):
+1. **Authoritative DNS (BIND9):** Resolves internal .ecorp.local names and forwards external requests to 8.8.8.8.
+2. **Network Time Synchronization (Chrony NTP):** Master clock reference for all campus switches.
+3. **Corporate Intranet Web Server (Apache2):** Internal corporate portal.
 
 ---
 
-### 1. Authoritative Internal DNS (BIND9)
-Install BIND9:
-```bash
-sudo apt update && sudo apt install bind9 bind9utils bind9-doc -y
-```
+#### Step 1: DNS Service Setup (Ubuntu-Server)
+Install BIND9 on Ubuntu-Server:
 
-Configure forwarders in `/etc/bind/named.conf.options`:
-```conf
-options {
-        directory "/var/cache/bind";
-        forwarders {
-                8.8.8.8;
-                8.8.4.4;
-        };
-        dnssec-validation auto;
-        listen-on { any; };
-        allow-query { any; };
-};
-```
-
-Define forward zone in `/etc/bind/named.conf.local`:
-```conf
-zone "ecorp.local" {
-    type master;
-    file "/etc/bind/db.ecorp.local";
-};
-```
-
-Create zone file `/etc/bind/db.ecorp.local`:
-```conf
-$TTL    604800
-@       IN      SOA     ns.ecorp.local. admin.ecorp.local. (
-                              2         ; Serial
-                         604800         ; Refresh
-                          86400         ; Retry
-                        2419200         ; Expire
-                         604800 )       ; Negative Cache TTL
-;
-@       IN      NS      ns.ecorp.local.
-ns      IN      A       172.16.0.5
-www     IN      A       172.16.0.5
-ubuntu-infra-server IN A 172.16.0.5
-ubuntu-mon-server   IN A 172.16.0.135
-ubuntu-admin-pc     IN A 192.168.99.10
-```
-Restart service: `sudo systemctl restart bind9`.
+Configure local zone ecorp.local with records for ns1 (172.16.0.5), server (172.16.0.5), mon (172.16.0.135), admin (192.168.99.10), core1 (192.168.99.2), and core2 (192.168.99.3).
 
 ---
 
-### 2. Enterprise Network Time Protocol (Chrony)
-Configure Chrony on `Ubuntu-Infra-Server` to act as NTP master for all switches and endpoints:
-```bash
-sudo apt install chrony -y
-```
-Edit `/etc/chrony/chrony.conf`:
-```conf
-pool pool.ntp.org iburst
-allow 192.168.0.0/16
-allow 172.16.0.0/16
-local stratum 8
-```
-Restart service: `sudo systemctl restart chrony`.
+#### Step 2: NTP Time Master Setup
+Configure Chrony on Ubuntu-Server:
 
-#### Switch NTP Client Configuration (All Switches):
-```cisco
-ntp server 172.16.0.5
-```
+On all five Cisco switches, point time synchronization to the server:
+enable .
+enable :
+enable [
+enable alias
+enable bg
+enable bind
+enable break
+enable builtin
+enable caller
+enable cd
+enable command
+enable compgen
+enable complete
+enable compopt
+enable continue
+enable declare
+enable dirs
+enable disown
+enable echo
+enable enable
+enable eval
+enable exec
+enable exit
+enable export
+enable false
+enable fc
+enable fg
+enable getopts
+enable hash
+enable help
+enable history
+enable jobs
+enable kill
+enable let
+enable local
+enable logout
+enable mapfile
+enable popd
+enable printf
+enable pushd
+enable pwd
+enable read
+enable readarray
+enable readonly
+enable return
+enable set
+enable shift
+enable shopt
+enable source
+enable suspend
+enable test
+enable times
+enable trap
+enable true
+enable type
+enable typeset
+enable ulimit
+enable umask
+enable unalias
+enable unset
+enable wait
 
 ---
 
-### 3. Intranet Web Server (Apache2)
-```bash
-sudo apt install apache2 -y
-echo "<h1>Welcome to E-Corp Corporate Intranet</h1><p>Internal network services operational.</p>" | sudo tee /var/www/html/index.html
-sudo systemctl restart apache2
-```
+#### Step 3: Web Server Setup
+Deploy Apache2 on Ubuntu-Server:
+
 
 ---
 
-### 4. Verification Commands
-* From Admin PC: `curl http://www.ecorp.local`
-* From Switches: `show ntp status` and `show ntp associations`
-* From Workstations: `nslookup www.ecorp.local`
+#### Verification & Screenshots
+Verify DNS resolution and NTP association:
 
-> 📸 **Screenshot Placeholder:**
-> `![Intranet Web and DNS Resolution](images/10-dns-web-verify.png)`  
-> *Insert terminal output of `curl http://www.ecorp.local` and `show ntp status`.*
+On switches:
+
+
+![DNS and NTP Verification](images/10-dns-ntp.png)
+
+> **Screenshot Instructions:**
+> Capture terminal output showing successful DNS lookup and show ntp status synchronized. Save to images/10-dns-ntp.png.

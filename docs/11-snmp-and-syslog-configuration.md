@@ -1,74 +1,58 @@
-# 11 - Centralized Logging (Syslog) and Network Monitoring (SNMP)
+### 11 - Telemetry, Syslog, and SNMP Monitoring
 
-> **Phase 4.8 Implementation**  
-> *Configures centralized Syslog log collection and SNMP network monitoring across all enterprise assets.*
-
----
-
-### 📋 Template Customization Parameters
-* **Monitoring Server IP:** `172.16.0.135` (`Ubuntu-Mon-Server`)
-* **SNMP Community String:** `[YOUR_SNMP_COMMUNITY]` *(Default: `ecorpSNMP`)*
-* **Syslog UDP Port:** `514`
+#### Overview
+This module deploys centralized network telemetry and observability on **Ubuntu-Mon-Server** (172.16.0.135 on VLAN 60):
+1. Configuring **Rsyslog** to receive remote UDP 514 syslog messages from all switches.
+2. Configuring Cisco switches to export informational system logs.
+3. Enabling **SNMPv2c** on all network switches and polling health metrics from the monitoring server.
 
 ---
 
-### 1. Centralized Syslog Deployment (Rsyslog)
-Configure `Ubuntu-Mon-Server` to accept remote UDP syslog packets:
-Edit `/etc/rsyslog.conf`:
-```conf
-module(load="imudp")
-input(type="imudp" port="514")
-
-$template CiscoTemplate,"/var/log/network/%HOSTNAME%/%PROGRAMNAME%.log"
-*.* ?CiscoTemplate
+#### Step 1: Configure Centralized Rsyslog on Ubuntu-Mon-Server
+Enable UDP 514 reception in /etc/rsyslog.conf and restart service:
+```bash
+sudo systemctl restart rsyslog
+sudo ss -ulnp | grep 514
 ```
-Restart service: `sudo systemctl restart rsyslog`.
 
-#### Switch Syslog Client Configuration (All Five Switches):
+---
+
+#### Step 2: Configure Cisco Switches for Remote Syslog
+Apply to ALL 5 Cisco Switches:
 ```cisco
+enable
 configure terminal
-service timestamps log datetime msec
 logging host 172.16.0.135
 logging trap informational
+service timestamps log datetime msec
+logging on
 exit
+do write memory
 ```
-
-#### pfSense Syslog Forwarding:
-In WebGUI, navigate to **Status -> System Logs -> Settings**:
-* Check **Enable Remote Logging**.
-* Remote log servers: `172.16.0.135:514`.
 
 ---
 
-### 2. SNMP Monitoring Configuration
-Install SNMP utilities on `Ubuntu-Mon-Server`:
-```bash
-sudo apt install snmp snmpd libsnmp-dev -y
-```
-
-#### Switch SNMP Agent Configuration (All Switches):
+#### Step 3: Configure SNMPv2c Monitoring
+Apply to ALL 5 Cisco Switches:
 ```cisco
+enable
 configure terminal
 snmp-server community [YOUR_SNMP_COMMUNITY] RO
-snmp-server location GNS3-Corporate-Campus
-snmp-server contact admin@[YOUR_DOMAIN]
-snmp-server host 172.16.0.135 version 2c [YOUR_SNMP_COMMUNITY]
+snmp-server location "HQ Building A Data Center"
+snmp-server contact "admin@[YOUR_DOMAIN]"
 exit
+do write memory
 ```
 
 ---
 
-### 3. Verification Commands
-* On `Ubuntu-Mon-Server`: Poll switch information via SNMP:
-  ```bash
-  snmpget -v2c -c [YOUR_SNMP_COMMUNITY] 192.168.99.2 sysUpTime.0
-  snmpget -v2c -c [YOUR_SNMP_COMMUNITY] 192.168.99.2 sysName.0
-  ```
-* On `Ubuntu-Mon-Server`: Monitor live incoming network logs:
-  ```bash
-  tail -f /var/log/syslog
-  ```
+#### Verification & Screenshots
+Verify SNMP polling from Ubuntu-Mon-Server:
+```bash
+snmpget -v2c -c [YOUR_SNMP_COMMUNITY] 192.168.99.2 DISMAN-EVENT-MIB::sysUpTimeInstance
+```
 
-> 📸 **Screenshot Placeholder:**
-> `![SNMP Polling and Syslog Output](images/11-snmp-syslog-verify.png)`  
-> *Insert terminal output of `snmpget` and incoming switch syslog messages.*
+![Telemetry Verification](images/11-syslog-snmp.png)
+
+> **Screenshot Instructions:**
+> Capture terminal output showing live syslog messages received from HQ-Core-L3SW1 alongside a successful snmpget response. Save to images/11-syslog-snmp.png.
