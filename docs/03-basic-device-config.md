@@ -69,7 +69,7 @@ line vty 5 15
  exit
 
 ! 6. Legal Login MOTD Banner
-banner motd # AUTHORIZED ACCESS ONLY! ANY UNAUTHORIZED USE IS NOT ALLOWED! #
+banner motd # AUTHORIZED ACCESS ONLY! ANY UNAUTHORIZED USE IS PROHIBITED! #
 exit
 write memory
 ```
