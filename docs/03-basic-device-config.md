@@ -69,15 +69,7 @@ line vty 5 15
  exit
 
 ! 6. Legal Login MOTD Banner
-banner motd ^C
-======================================================================
-                         AUTHORIZED ACCESS ONLY                       
-  Unauthorized access to this enterprise device is strictly prohibited.
-  All activities are monitored and logged. Disconnect immediately if 
-  you are not an authorized network administrator.
-======================================================================
-^C
-
+banner motd # AUTHORIZED ACCESS ONLY! ANY UNAUTHORIZED USE IS NOT ALLOWED! #
 exit
 write memory
 ```
