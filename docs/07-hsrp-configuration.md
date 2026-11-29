@@ -153,7 +153,8 @@ Execute the following verification procedure to confirm state elections and auto
 ---
 
 #### Screenshots
-![HSRP Verification Brief](images/07-hsrp-brief.png)
+<img src="../images/HQ-Core-L3SW1 HSRP Standby Brief.png" alt="L3SW2 HSRP Standby" width="750"/>
+<img src="../images/HQ-Core-L3SW2 HSRP Standby Brief.png" alt="L3SW2 HSRP Standby" width="750"/>
 
 > **Screenshot Instructions:**  
 > Capture the output of `show standby brief` on both core switches displaying the distributed Active/Standby states. Save to `images/07-hsrp-brief.png`.
