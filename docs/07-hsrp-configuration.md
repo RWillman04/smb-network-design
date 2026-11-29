@@ -94,14 +94,6 @@ interface Vlan30
  standby 30 priority 100
  exit
 
-! VLAN 40 (IT) - Active
-interface Vlan40
- standby version 2
- standby 40 ip 192.168.3.1
- standby 40 priority 110
- standby 40 preempt
- exit
-
 ! VLAN 50 (Infrastructure) - Active
 interface Vlan50
  standby version 2
@@ -135,7 +127,7 @@ do write memory
 Execute the following verification procedure to confirm state elections and automatic preemption:
 
 1. **Verify Initial States:**
-   Run `show standby brief` on both core switches. Ensure Core 1 is `Active` for 10, 20, 30, 99 and `Standby` for 40, 50, 60.
+   Run `show standby brief` on both core switches. Ensure Core 1 is `Active` for 10, 20, 30, 99 and `Standby` for 50, 60.
 2. **Initiate Continuous Ping:**
    From `HR-PC` (or a VPCS on VLAN 10), ping the virtual gateway:
    ```text
