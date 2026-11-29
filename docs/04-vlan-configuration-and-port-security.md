@@ -21,8 +21,6 @@ vlan 20
  name SALES
 vlan 30
  name FINANCE
-vlan 40
- name IT
 vlan 50
  name INFRASTRUCTURE
 vlan 60
@@ -57,7 +55,7 @@ configure terminal
 interface range GigabitEthernet 0/2, GigabitEthernet 0/3, GigabitEthernet 1/0
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -76,7 +74,7 @@ configure terminal
 interface range GigabitEthernet 0/2, GigabitEthernet 0/3, GigabitEthernet 1/0
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -95,7 +93,7 @@ configure terminal
 interface range GigabitEthernet 0/0 - 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -114,7 +112,7 @@ configure terminal
 interface range GigabitEthernet 0/0 - 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -133,7 +131,7 @@ configure terminal
 interface range GigabitEthernet 0/0 - 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
