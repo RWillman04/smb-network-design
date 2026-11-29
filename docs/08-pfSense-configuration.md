@@ -76,7 +76,7 @@ Do you want to revert to HTTP as the webConfigurator protocol?: y
 ```
 The WAN interface will now have an IP address received from DHCP via the NAT node
 
-**LAN interface (em1) connecting to Cloud node:**
+**LAN interface (em3) connecting to Cloud node:**
 
 From the console menu, select option 2: Set interface(s) IP address
 
@@ -94,7 +94,7 @@ Do you want to enable the DHCP server on LAN?: n
 
 <br>
 
-You can now open a browser on your host machine and enter the em1 IPv4 address to open the pfSense webConfigurator. It is displayed in the main console menu on pfSense.
+You can now open a browser on your host machine and enter the em3 IPv4 address to open the pfSense webConfigurator. It is displayed in the main console menu on pfSense.
 
 
 #### Step 1: Physical Interface Assignments in pfSense
