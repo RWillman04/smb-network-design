@@ -155,7 +155,7 @@ show spanning-tree root
 
 
 
-> **Screenshot Instructions:**
+> **Screenshots:**
 #### Etherchannel Summary
 <img src="../images/HQ-Core-L3SW1 Etherchannel Summary.png" alt="EtherChannel Summary" width="750"/>
 
