@@ -10,7 +10,7 @@ This section details deploying centralized dynamic host configuration on the Lin
 
 #### Step 1: Configure Static IP on Ubuntu-Server
 
-Log in to `Ubuntu-Server` (connected to `Access-SW2` interface `Gi0/2`):
+Log in to `Ubuntu-Infra-Server` (connected to `Access-SW2` interface `Gi0/2`):
 
 ```bash
 # Disable cloud-init network configuration
