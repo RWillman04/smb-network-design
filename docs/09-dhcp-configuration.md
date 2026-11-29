@@ -151,5 +151,3 @@ show ip
 
 ![DHCP Lease Verification](images/09-dhcp-lease.png)
 
-> **Screenshot Instructions:**  
-> Capture successful DHCP lease acquisition on `HR-PC` showing IP `192.168.0.10`, gateway `192.168.0.1`, and DNS `172.16.0.5`. Save to `images/09-dhcp-lease.png`.
