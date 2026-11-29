@@ -83,12 +83,6 @@ interface Vlan30
  no shutdown
  exit
 
-interface Vlan40
- description IT SVI
- ip address 192.168.3.2 255.255.255.0
- no shutdown
- exit
-
 interface Vlan50
  description Infrastructure SVI
  ip address 172.16.0.2 255.255.255.128
@@ -130,12 +124,6 @@ interface Vlan20
 interface Vlan30
  description Finance SVI
  ip address 192.168.2.3 255.255.255.0
- no shutdown
- exit
-
-interface Vlan40
- description IT SVI
- ip address 192.168.3.3 255.255.255.0
  no shutdown
  exit
 
@@ -220,7 +208,6 @@ router ospf 1
  passive-interface Vlan10
  passive-interface Vlan20
  passive-interface Vlan30
- passive-interface Vlan40
  passive-interface Vlan50
  passive-interface Vlan60
  exit
@@ -243,10 +230,6 @@ interface Vlan20
  exit
 
 interface Vlan30
- ip ospf 1 area 0
- exit
-
-interface Vlan40
  ip ospf 1 area 0
  exit
 
@@ -272,7 +255,6 @@ router ospf 1
  passive-interface Vlan10
  passive-interface Vlan20
  passive-interface Vlan30
- passive-interface Vlan40
  passive-interface Vlan50
  passive-interface Vlan60
  exit
@@ -295,10 +277,6 @@ interface Vlan20
  exit
 
 interface Vlan30
- ip ospf 1 area 0
- exit
-
-interface Vlan40
  ip ospf 1 area 0
  exit
 
