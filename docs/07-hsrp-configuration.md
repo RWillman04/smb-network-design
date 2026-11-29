@@ -40,13 +40,6 @@ interface Vlan30
  standby 30 preempt
  exit
 
-! VLAN 40 (IT) - Standby
-interface Vlan40
- standby version 2
- standby 40 ip 192.168.3.1
- standby 40 priority 100
- exit
-
 ! VLAN 50 (Infrastructure) - Standby
 interface Vlan50
  standby version 2
