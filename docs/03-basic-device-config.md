@@ -198,6 +198,7 @@ show ip interface brief | include down
 > **Screenshot Instructions:**
 #### Interface Status
 <img src="../images/HQ-Core-L3SW1 Interface Status.png" alt="Interface Status" width="750"/>
+
 #### SSH & Key 
 <img src="../images/HQ-Core-L3SW1 SSH.png" alt="SSH" width="750"/>
 <img src="../images/HQ-Core-L3SW1 SSHKey.png" alt="SSH Key" width="750"/>
