@@ -138,6 +138,7 @@ interface range GigabitEthernet 0/2, GigabitEthernet 1/2 - 3, GigabitEthernet 2/
  switchport access vlan 999
  shutdown
  exit
+no ip routing
 
 do write memory
 ```
@@ -159,6 +160,7 @@ interface range GigabitEthernet 1/0 - 3, GigabitEthernet 2/0 - 3, GigabitEtherne
  switchport access vlan 999
  shutdown
  exit
+no ip routing
 
 do write memory
 ```
@@ -180,6 +182,7 @@ interface range GigabitEthernet 0/3, GigabitEthernet 1/0 - 3, GigabitEthernet 2/
  switchport access vlan 999
  shutdown
  exit
+no ip routing
 
 do write memory
 ```
