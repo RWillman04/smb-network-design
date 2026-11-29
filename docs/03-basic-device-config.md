@@ -195,5 +195,9 @@ show ip interface brief | include down
 
 ![Switch Baseline Verification](images/03-switch-baseline.png)
 
-> **Screenshot Instructions:**  
-> Capture the terminal output of `show ip ssh` and `show ip interface brief` demonstrating that SSHv2 is enabled and unused interfaces are in `administratively down` state. Save to `images/03-switch-baseline.png`.
+> **Screenshot Instructions:**
+#### Interface Status
+<img src="../images/HQ-Core-L3SW1 Interface Status.png" alt="Interface Status" width="750"/>
+#### SSH & Key 
+<img src="../images/HQ-Core-L3SW1 SSH.png" alt="SSH" width="750"/>
+<img src="../images/HQ-Core-L3SW1 SSHKey.png" alt="SSH Key" width="750"/>
