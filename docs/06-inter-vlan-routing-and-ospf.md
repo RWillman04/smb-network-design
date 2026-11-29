@@ -300,7 +300,8 @@ show ip ospf neighbor
 show ip route ospf
 ```
 
-![OSPF Routing Verification](images/06-ospf-routing.png)
 
-> **Screenshot Instructions:**  
-> Capture the terminal output of `show ip ospf neighbor` showing adjacency over VLAN 99 and `Gi0/0` in `FULL/ -` state. Save to `images/06-ospf-routing.png`.
+<img src="../images/HQ-Core-L3SW1 IP OSPF Neighbor.png" alt="IP OSPF Neighbor" width="750"/>
+
+<img src="../images/HQ-Core-L3SW1 IP OSPF Routing.png" alt="IP OSPF Routing" width="750"/>
+
