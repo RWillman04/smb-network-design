@@ -155,5 +155,9 @@ show spanning-tree root
 
 
 
-> **Screenshot Instructions:**  
-> Capture the output of `show etherchannel summary` showing Port-channel 1 with flags `(SU)` and member ports `(P)`, alongside `show spanning-tree root`. Save to `images/05-etherchannel-stp.png`.
+> **Screenshot Instructions:**
+#### Etherchannel Summary
+<img src="../images/HQ-Core-L3SW1 Etherchannel Summary.png" alt="EtherChannel Summary" width="750"/>
+
+#### Spanning Tree Root
+<img src="../images/HQ-Core-L3SW1 Spanning Tree Root.png" alt="Spanning Tree Root" width="750"/>
