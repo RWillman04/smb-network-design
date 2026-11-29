@@ -20,7 +20,7 @@ configure terminal
 interface range GigabitEthernet 0/1, GigabitEthernet 1/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  channel-group 1 mode active
@@ -31,7 +31,7 @@ interface Port-channel 1
  description Core-to-Core LACP Peer Trunk
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -48,7 +48,7 @@ configure terminal
 interface range GigabitEthernet 0/1, GigabitEthernet 1/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  channel-group 1 mode passive
@@ -59,7 +59,7 @@ interface Port-channel 1
  description Core-to-Core LACP Peer Trunk
  switchport trunk encapsulation dot1q
  switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,99,666
+ switchport trunk allowed vlan 10,20,30,50,60,99,666
  switchport trunk allowed vlan remove 1,999
  switchport trunk native vlan 666
  no shutdown
@@ -90,7 +90,7 @@ exit
 enable
 configure terminal
 spanning-tree vlan 10,20,30,99 priority 4096
-spanning-tree vlan 40,50,60 priority 8192
+spanning-tree vlan 50,60 priority 8192
 exit
 do write memory
 ```
@@ -99,7 +99,7 @@ do write memory
 ```cisco
 enable
 configure terminal
-spanning-tree vlan 40,50,60 priority 4096
+spanning-tree vlan 50,60 priority 4096
 spanning-tree vlan 10,20,30,99 priority 8192
 exit
 do write memory
