@@ -86,16 +86,3 @@ enable wait
 #### Step 3: Web Server Setup
 Deploy Apache2 on Ubuntu-Server:
 
-
----
-
-#### Verification & Screenshots
-Verify DNS resolution and NTP association:
-
-On switches:
-
-
-![DNS and NTP Verification](images/10-dns-ntp.png)
-
-> **Screenshot Instructions:**
-> Capture terminal output showing successful DNS lookup and show ntp status synchronized. Save to images/10-dns-ntp.png.
