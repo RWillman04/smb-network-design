@@ -153,7 +153,7 @@ show etherchannel summary
 show spanning-tree root
 ```
 
-![EtherChannel and STP Verification](images/05-etherchannel-stp.png)
+
 
 > **Screenshot Instructions:**  
 > Capture the output of `show etherchannel summary` showing Port-channel 1 with flags `(SU)` and member ports `(P)`, alongside `show spanning-tree root`. Save to `images/05-etherchannel-stp.png`.
