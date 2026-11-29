@@ -162,7 +162,3 @@ On `HQ-Core-L3SW1`, verify default route acquisition:
 show ip route ospf | include 0.0.0.0/0
 ```
 
-![pfSense OSPF and NAT Status](images/08-pfsense-status.png)
-
-> **Screenshot Instructions:**  
-> Capture the pfSense FRR Status page showing OSPF neighbors and the Cisco routing table containing `O*E2 0.0.0.0/0 [110/1] via 10.0.0.1`. Save to `images/08-pfsense-status.png`.
