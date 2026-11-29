@@ -196,9 +196,8 @@ show ip ssh
 show ip interface brief | include down
 ```
 
-![Switch Baseline Verification](images/03-switch-baseline.png)
 
-> **Screenshot Instructions:**
+> **Screenshot Verification:**
 #### Interface Status
 <img src="../images/HQ-Core-L3SW1 Interface Status.png" alt="Interface Status" width="750"/>
 
