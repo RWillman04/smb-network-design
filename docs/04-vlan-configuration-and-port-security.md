@@ -252,5 +252,9 @@ show port-security address
 
 ![Trunk and Port Security Verification](images/04-vlan-port-security.png)
 
-> **Screenshot Instructions:**  
-> Capture terminal output of `show interfaces trunk` on Core 1 and `show port-security` on Access-SW1 showing sticky MAC addresses. Save to `images/04-vlan-port-security.png`.
+> **Screenshot Instructions:**
+#### Interfaces Trunk (Core 1)
+<img src="../images/HQ-Core-L3SW1 Interface Trunk.png" alt="Interface Trunk" width="750"/>
+
+#### Port Security (Access-SW1)
+<img src="../images/Access-SW1 Port-Security.png" alt="Port Security" width="750"/>
