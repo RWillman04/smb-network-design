@@ -250,9 +250,7 @@ show port-security
 show port-security address
 ```
 
-![Trunk and Port Security Verification](images/04-vlan-port-security.png)
-
-> **Screenshot Instructions:**
+> **Screenshot Verification:**
 #### Interfaces Trunk (Core 1)
 <img src="../images/HQ-Core-L3SW1 Interface Trunk.png" alt="Interface Trunk" width="750"/>
 
