@@ -10,6 +10,95 @@ Key objectives:
 4. Configuring Outbound Hybrid NAT for internal RFC 1918 subnets.
 
 ---
+## Setting up a Cloud Node for webConfigurator Access
+
+The GNS3 cloud node will allow your host machine to directly access the GNS3 network to allow you to access the pfSense webConfigurator from a browser on your host machine.
+
+### Step 1: Check Your Host Machines VMware adapter IP Address
+
+The pfSense interface connecting to the cloud node needs to be configured on the same subnet as the host machines VMware adapter. First we need to see what subnet that adapter is on.
+
+On your host machine open the Command Prompt and run:
+```
+ipconfig
+```
+Look for the IP address that is on **VMware Network Adapter VMnet8**. Note this IPv4 address down. The interface to the cloud node (we will be using em1) must be configured with an IP address on this same subnet. **Example: My VMware Network Adapter VMnet8 shows an IPv4 address of 192.168.245.1. This means the em1 interface to the cloud node must be configured with an IP address of 192.168.245.2.**
+
+### Step 2: Add a Cloud Node to the GNS3 Topology
+
+In GNS3:
+
+- Drag a Cloud Node above the pfSense-Firewall
+- Choose the GNS3 VM server
+- Right click the cloud node and click configure
+- Select eth1 from the available interfaces and click Add then OK
+- Connect a cable from the **eth1** interface of the Cloud Node to the **em1** interface of the pfSense-Firewall
+
+**Note:** Yours may be eth0 and not eth1. If eth1 does not work repeat the steps with eth0.
+
+The new topology should look like this:
+
+![](images/addcloudnodetopology.PNG)
+
+### Step 3: Install pfSense
+
+- Click the pfSense node to start the install for pfSense.
+- Press enter when Install pfSense is highlighted
+- Then select the Auto (UFS) option and press enter
+- Press enter on the Entire Disk option
+- Highlight the GPT GUID Partition Table and press enter
+- Select the Auto option and press enter
+- Press enter on Finish
+- Press enter on Commit
+- When it loads press enter on reboot
+
+### Step 4: Assign pfSense Interfaces in the pfSense Console Menu
+
+After loading up pfSense, select option 1: Assign Interfaces
+```
+Should VLANs be set up now?: n
+Enter WAN interface name: em0
+Enter LAN interface name: em1
+Enter optional interface 1: em2
+Enter optional interface 2: em3
+Enter optional interface 3: (skip by pressing enter)
+Do you want to proceed?: y
+```
+
+### Step 5: Set WAN and LAN IP addresses in the pfSense Console Menu
+
+**WAN interface (em0) connecting to NAT node:**
+
+From the console menu, select Option 2: Set interface(s) IP address
+```
+Enter the number of the interface you wish to configure: 1 
+Configure IPv4 address WAN interface via DHCP?: y
+Configure IPv6 address WAN interface via DHCP6?: n
+Enter the new WAN IPv6 address: (press enter for none)
+Do you want to revert to HTTP as the webConfigurator protocol?: y
+```
+The WAN interface will now have an IP address received from DHCP via the NAT node
+
+**LAN interface (em1) connecting to Cloud node:**
+
+From the console menu, select option 2: Set interface(s) IP address
+
+!!!**THE IP ADDRESS CONFIGURED MUST BE ON THE SAME SUBNET AS THE ADDRESS FOUND IN STEP 1**!!!
+```
+Enter the number of the interface you wish to configure: 2
+Configure IPv4 address LAN interface via DHCP?: n
+Enter the new LAN IPv4 address: [one address above the IP address found in step 1]
+Enter the new LAN IPv4 subnet bit count: 24
+Enter the new LAN IPv4 upstream gateway address: (press enter for none)
+Configure IPv6 address LAN interface via DHCP6?: n
+Enter the new LAN IPv6 address: (press enter for none)
+Do you want to enable the DHCP server on LAN?: n
+```
+
+<br>
+
+You can now open a browser on your host machine and enter the em1 IPv4 address to open the pfSense webConfigurator. It is displayed in the main console menu on pfSense.
+
 
 #### Step 1: Physical Interface Assignments in pfSense
 
