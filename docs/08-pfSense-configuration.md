@@ -22,7 +22,7 @@ On your host machine open the Command Prompt and run:
 ```
 ipconfig
 ```
-Look for the IP address that is on **VMware Network Adapter VMnet8**. Note this IPv4 address down. The interface to the cloud node (we will be using em1) must be configured with an IP address on this same subnet. **Example: My VMware Network Adapter VMnet8 shows an IPv4 address of 192.168.245.1. This means the em1 interface to the cloud node must be configured with an IP address of 192.168.245.2.**
+Look for the IP address that is on **VMware Network Adapter VMnet8**. Note this IPv4 address down. The interface to the cloud node (we will be using em1) must be configured with an IP address on this same subnet. **Example: My VMware Network Adapter VMnet8 shows an IPv4 address of 192.168.86.1. This means the em1 interface to the cloud node must be configured with an IP address of 192.168.86.2.**
 
 ### Step 2: Add a Cloud Node to the GNS3 Topology
 
@@ -32,13 +32,10 @@ In GNS3:
 - Choose the GNS3 VM server
 - Right click the cloud node and click configure
 - Select eth1 from the available interfaces and click Add then OK
-- Connect a cable from the **eth1** interface of the Cloud Node to the **em1** interface of the pfSense-Firewall
+- Connect a cable from the **eth1** interface of the Cloud Node to the **em3** interface of the pfSense-Firewall
 
 **Note:** Yours may be eth0 and not eth1. If eth1 does not work repeat the steps with eth0.
 
-The new topology should look like this:
-
-![](images/addcloudnodetopology.PNG)
 
 ### Step 3: Install pfSense
 
@@ -58,9 +55,9 @@ After loading up pfSense, select option 1: Assign Interfaces
 ```
 Should VLANs be set up now?: n
 Enter WAN interface name: em0
-Enter LAN interface name: em1
-Enter optional interface 1: em2
-Enter optional interface 2: em3
+Enter LAN interface name: em3
+Enter optional interface 1: em1
+Enter optional interface 2: em2
 Enter optional interface 3: (skip by pressing enter)
 Do you want to proceed?: y
 ```
