@@ -276,30 +276,6 @@ exit
 do write
 
 ```
-##### VLAN 40 - IT (full access)
-**Note:**  For lab purposes, the IT department will have full access to devices and servers.
-```
-enable
-configure terminal
-
-ip access-list extended VLAN40-IN
-
-permit ospf any any
-permit udp any host 224.0.0.102 eq 1985
-permit icmp any any
-permit tcp any any established
-permit udp any host 172.16.0.135 eq 514
-permit udp any any eq 161
-permit ip any any
-
-exit
-
-interface Vlan40
-ip access-group VLAN40-IN in
-exit
-do write
-
-```
 ##### VLAN 50 - Infrastructure Server
 ```
 enable
