@@ -22,7 +22,7 @@ On your host machine open the Command Prompt and run:
 ```
 ipconfig
 ```
-Look for the IP address that is on **VMware Network Adapter VMnet8**. Note this IPv4 address down. The interface to the cloud node (we will be using em1) must be configured with an IP address on this same subnet. **Example: My VMware Network Adapter VMnet8 shows an IPv4 address of 192.168.86.1. This means the em1 interface to the cloud node must be configured with an IP address of 192.168.86.2.**
+Look for the IP address that is on **VMware Network Adapter VMnet8**. Note this IPv4 address down. The interface to the cloud node (we will be using em3) must be configured with an IP address on this same subnet. **Example: My VMware Network Adapter VMnet8 shows an IPv4 address of 192.168.86.1. This means the em1 interface to the cloud node must be configured with an IP address of 192.168.86.2.**
 
 ### Step 2: Add a Cloud Node to the GNS3 Topology
 
