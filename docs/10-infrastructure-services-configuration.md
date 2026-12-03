@@ -17,8 +17,7 @@ Configure local zone ecorp.local with records for ns1 (172.16.0.5), server (172.
 
 #### Step 2: NTP Time Master Setup
 Configure Chrony on Ubuntu-Server:
-
-On all five Cisco switches, point time synchronization to the server:
+```
 enable .
 enable :
 enable [
@@ -80,7 +79,7 @@ enable umask
 enable unalias
 enable unset
 enable wait
-
+```
 ---
 
 #### Step 3: Web Server Setup
