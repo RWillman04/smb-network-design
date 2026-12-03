@@ -94,18 +94,6 @@ subnet 192.168.2.0 netmask 255.255.255.0 {
   option domain-name-servers 172.16.0.5, 8.8.8.8;
   option ntp-servers 172.16.0.5;
 }
-
-# VLAN 40 (IT)
-subnet 192.168.3.0 netmask 255.255.255.0 {
-  range 192.168.3.10 192.168.3.254;
-  option routers 192.168.3.1;
-  option subnet-mask 255.255.255.0;
-  option domain-name "ecorp.local";
-  option domain-name-servers 172.16.0.5, 8.8.8.8;
-  option ntp-servers 172.16.0.5;
-}
-EOF
-
 sudo systemctl restart isc-dhcp-server
 sudo systemctl status isc-dhcp-server --no-pager
 ```
@@ -130,10 +118,6 @@ interface Vlan20
  exit
 
 interface Vlan30
- ip helper-address 172.16.0.5
- exit
-
-interface Vlan40
  ip helper-address 172.16.0.5
  exit
 
