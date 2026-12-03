@@ -28,7 +28,7 @@ This section defines the complete Variable Length Subnet Mask (VLSM) addressing 
 Workloads are balanced symmetrically across both core switches:
 | Device Name | HSRP Active VLANs (Priority 110 + Preempt) | HSRP Standby VLANs (Priority 100) |
 | :--- | :--- | :--- |
-| **HQ-Core-L3SW1** | VLAN 10, 20, 30, 99 | VLAN 40, 50, 60 |
+| **HQ-Core-L3SW1** | VLAN 10, 20, 30, 99 | VLAN 50, 60 |
 | **HQ-Core-L3SW2** | VLAN 50, 60 | VLAN 10, 20, 30, 99 |
 
 ---
