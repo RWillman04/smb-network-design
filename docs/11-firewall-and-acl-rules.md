@@ -386,17 +386,7 @@ ping 192.168.1.11
 
 ```
 The ping is expected to fail. Department VLANs cannot reach each other and ICMP pings are blocked by the ACL.
-##### Verify IT has full access
-To verify PC4-IT can ping other VLANs run these commands on PC4-IT
-```
-ping 192.168.0.11
-ping 192.168.1.11
-ping 192.168.2.11
-ping 172.16.0.5
-ping 172.16.0.135
 
-```
-A successful ping confirms IT has full ICMP access to all other VLANs.
 ##### Verify departments have internet access
 Since we blocked all pings on department devices, we can test internet connectivity on them through the layer 3 switch.
 On HQ-Core-L3SW1, run the command:
