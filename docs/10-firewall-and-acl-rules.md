@@ -85,36 +85,9 @@ Then go to Firewall → Rules → L3MULTILAYERSW1LINK and add these rules in ord
 *  Same values as the previous Rule 2.
 **Rule 3 - Allow OSPF Multicast 224.0.0.6:**
 *  Same values as the previous Rule 3.
-**Rule 4 - Allow pfSense NTP:**
-*  Action: Pass
-*  Protocol: UDP
-*  Source: Address or Alias then type 10.0.0.1 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.5 in the Destination Address box
-*  Destination Port Range: from NTP (123) to NTP (123)
-*  Description: Allow pfSense NTP to Infra Server
-*  Leave others as default
-*  Click Save
-**Rule 5 - Allow pfSense DNS:**
-*  Action: Pass
-*  Protocol: TCP/UDP
-*  Source: Address or Alias then type 10.0.0.1 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.5 in the Destination Address box
-*  Destination Port Range: from DNS (53) to DNS (53)
-*  Description: Allow pfSense DNS to Infra Server
-*  Leave others as default
-*  Click Save
-**Rule 6 - Allow pfSense Syslog:**
-*  Action: Pass
-*  Protocol: UDP
-*  Source: Address or Alias then type 10.0.0.1 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.135 in the Destination Address box
-*  Destination Port Range: from Syslog (514) to Syslog (514)
-*  Description: Allow pfSense Syslog to Mon server
-*  Leave others as default
-*  Click Save
-**Rule 7 - Allow Internal Subnets to Internet:**
+**Rule 4 - Allow Internal Subnets to Internet:**
 *  Same values as the previous Rule 7.
-**Rule 8 - Allow Servers to Internet (for future package installation):**
+**Rule 5 - Allow Servers to Internet (for future package installation):**
 *  Same values as the previous Rule 8.
 Then Apply Changes.
 ##### Verify OSPF after changing rules
@@ -373,21 +346,6 @@ ip dhcp
 
 ```
 The device is expected to receive an IP address through DHCP. This confirms end devices can still reach the Infrastructure Server for DHCP requests.
-We can also verify DNS is resolving hostnames on the department devices. Even though pings are blocked on these devices, we can use a ping to tell us if DNS is still resolving hostnames.
-On PC2-Sales, run the command:
-```
-ping www.ecorp.local
-
-```
-The ping is expected to fail due to the ACL, but it will tell us that www.ecorp.local was resolved to ubuntu-infra-server.ecorp.local.
-##### Verify HTTP from Ubuntu-Admin-PC
-To verify HTTP, we can try and bring up the web page we configured from Ubuntu-Admin-PC.
-On Ubuntu-Admin-PC, run the command:
-```
-curl http://www.ecorp.local
-
-```
-The command should bring up the HTML content of our web page which verifies it can access HTTP on the Infrastructure Server.
 ##### Verify SSH from Ubuntu-Admin-PC
 To verify SSH is working on Ubuntu-Admin-PC, we can SSH into HQ-Core-L3SW1.
 On Ubuntu-Admin-PC, run:
@@ -448,6 +406,3 @@ This shows the hit counts of traffic matching the ACL rules we set.
 | Department devices cannot reach DHCP server after ACLs | Verify the DHCP permit rules are in the department ACLs. Also verify that there is an ACL rule permitting DHCP return traffic on the VLAN 50 ACL. |
 | ACL blocking OSPF or HSRP | Verify the OSPF and HSRP permit rules are at the top of each ACL |
 | OSPF getting dropped after firewall rules applied | Verify OSPF and OSPF multicast rules are at the top of each firewall rule set. |
-| DNS not resolving after ACLs | For department VLANs verify the ACL has permit udp any host 172.16.0.5 eq 53 and permit tcp any host 172.16.0.5 eq 53 to allow DNS queries to the Infra Server. For the VLAN 50 ACL verify it has permit udp host 172.16.0.5 any to allow bind9 to send outbound DNS queries to external forwarders and permit udp any host 172.16.0.5 to allow DNS responses back. |
-| NTP not syncing on switches after ACLs applied | The VLAN 50 ACL may be blocking outbound UDP traffic from Ubuntu-Infra-Server. Verify the ACL has permit udp host 172.16.0.5 any to allow all outbound UDP from the Infra Server and permit udp any host 172.16.0.5 to allow all UDP return traffic back to the Infra Server. After the ACL is fixed restart chrony with sudo systemctl restart chrony. |
-
