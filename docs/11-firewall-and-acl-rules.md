@@ -171,7 +171,6 @@ ip access-list extended VLAN10-IN
 
 permit ospf any any
 permit udp any host 224.0.0.102 eq 1985
-permit icmp any 192.168.3.0 0.0.0.255 echo-reply
 permit icmp any 192.168.99.0 0.0.0.255 echo-reply
 deny icmp any any
 permit tcp any any established
@@ -189,7 +188,6 @@ deny ip any host 192.168.99.10
 deny ip any 192.168.0.0 0.0.0.255
 deny ip any 192.168.1.0 0.0.0.255
 deny ip any 192.168.2.0 0.0.0.255
-deny ip any 192.168.3.0 0.0.0.255
 permit ip any any
 
 exit
@@ -209,7 +207,6 @@ ip access-list extended VLAN20-IN
 
 permit ospf any any
 permit udp any host 224.0.0.102 eq 1985
-permit icmp any 192.168.3.0 0.0.0.255 echo-reply
 permit icmp any 192.168.99.0 0.0.0.255 echo-reply
 deny icmp any any
 permit tcp any any established
@@ -227,7 +224,6 @@ deny ip any host 192.168.99.10
 deny ip any 192.168.0.0 0.0.0.255
 deny ip any 192.168.1.0 0.0.0.255
 deny ip any 192.168.2.0 0.0.0.255
-deny ip any 192.168.3.0 0.0.0.255
 permit ip any any
 
 exit
@@ -247,7 +243,6 @@ ip access-list extended VLAN30-IN
 
 permit ospf any any
 permit udp any host 224.0.0.102 eq 1985
-permit icmp any 192.168.3.0 0.0.0.255 echo-reply
 permit icmp any 192.168.99.0 0.0.0.255 echo-reply
 deny icmp any any
 permit tcp any any established
@@ -265,7 +260,6 @@ deny ip any host 192.168.99.10
 deny ip any 192.168.0.0 0.0.0.255
 deny ip any 192.168.1.0 0.0.0.255
 deny ip any 192.168.2.0 0.0.0.255
-deny ip any 192.168.3.0 0.0.0.255
 permit ip any any
 
 exit
