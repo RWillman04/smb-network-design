@@ -14,7 +14,6 @@ This design provides isolation of department VLANs, access to the internet, cont
 | Source | Internet | Other Departments | Servers (DNS/DHCP/NTP/HTTP) | Server SSH | Admin PC | IT/Management VLANs | ICMP |
 | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
 | Department VLANs 10/20/30 | Allow | Deny | Allow | Deny | Deny | Deny | Echo-reply to VLAN 40,99 only |
-| IT VLAN 40 | Allow | Allow | Allow | Allow | Allow | Allow | Allow all |
 | Management VLAN 99 | Allow | Allow | Allow | Allow | N/A | Allow | Echo only |
 | Server VLAN 50/60 | Allow | N/A | N/A | N/A | N/A | N/A | Allow all (troubleshooting) |
 
