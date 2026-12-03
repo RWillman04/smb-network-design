@@ -383,15 +383,6 @@ chronyc tracking
 
 ```
 The output should show the Admin PC is syncing to the Infrastructure Server.
-##### Verify SNMP
-To verify SNMP traffic is still allowed on the network, we can use Ubuntu-Mon-Server to poll HQ-Core-L3SW1.
-On Ubuntu-Mon-Server, run the commands:
-```
-snmpget -v2c -c ecorpSNMP 192.168.99.2 sysUpTime.0
-snmpget -v2c -c ecorpSNMP 192.168.99.2 sysName.0
-
-```
-These commands should successfully return the device information and prove that SNMP is working.
 ##### Check ACL hit counts
 On both layer 3 switches, run the command:
 ```
