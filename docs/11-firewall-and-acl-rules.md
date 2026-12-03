@@ -8,7 +8,7 @@ This section will cover:
 <br>
 
 #### ACL and Firewall Rule Summary
-This design provides isolation of department VLANs, access to the internet, control over inter-VLAN communication, access to necessary services and routing protocols, and control over ICMP traffic to restrict unnecessary pings from department VLANs and allow necessary troubleshooting pings for IT, Management, and servers. As this is a lab environment, this is a very simple version of the rules required. Production environments would require more complex rule sets for security.
+This design provides isolation of department VLANs, access to the internet, control over inter-VLAN communication, access to necessary services and routing protocols, and control over ICMP traffic to restrict unnecessary pings from department VLANs and allow necessary troubleshooting pings for Management and servers. As this is a lab environment, this is a very simple version of the rules required. Production environments would require more complex rule sets for security.
 <br>
 
 | Source | Internet | Other Departments | Servers (DNS/DHCP/NTP/HTTP) | Server SSH | Admin PC | Management VLANs | ICMP |
