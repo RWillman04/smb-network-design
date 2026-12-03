@@ -73,7 +73,7 @@ do write memory
 #### Step 2: Configure Spanning Tree (Rapid PVST+)
 
 To eliminate sub-optimal spanning tree blocking and align Layer 2 root bridges with HSRP active gateways:
-* **HQ-Core-L3SW1** is Primary Root (`priority 4096`) for VLANs 10, 20, 30, 99 and Secondary Root (`priority 8192`) for VLANs 40, 50, 60.
+* **HQ-Core-L3SW1** is Primary Root (`priority 4096`) for VLANs 10, 20, 30, 99 and Secondary Root (`priority 8192`) for VLANs 50, 60.
 * **HQ-Core-L3SW2** is Primary Root (`priority 4096`) for VLANs 50, 60 and Secondary Root (`priority 8192`) for VLANs 10, 20, 30, 99.
 * Access switches run the standard default priority (`32768`).
 
