@@ -30,7 +30,7 @@ Workloads are balanced symmetrically across both core switches:
 | Device Name | HSRP Active VLANs (Priority 110 + Preempt) | HSRP Standby VLANs (Priority 100) |
 | :--- | :--- | :--- |
 | **HQ-Core-L3SW1** | VLAN 10, 20, 30, 99 | VLAN 40, 50, 60 |
-| **HQ-Core-L3SW2** | VLAN 40, 50, 60 | VLAN 10, 20, 30, 99 |
+| **HQ-Core-L3SW2** | VLAN 50, 60 | VLAN 10, 20, 30, 99 |
 
 ---
 
@@ -54,9 +54,3 @@ The point-to-point links between pfSense and the core switches use `/30` subnets
 | **pfSense-Firewall** | `em2` | `10.0.0.5/30` | **HQ-Core-L3SW2** | `Gi0/0` | `10.0.0.6/30` | `10.0.0.4/30` |
 
 ---
-
-#### Verification & Screenshots
-![Addressing Plan Verification](images/02-addressing-plan.png)
-
-> **Screenshot Instructions:**  
-> Capture your subnetting calculation worksheet or a verified ping sweep from the core switches to all static devices. Save to `images/02-addressing-plan.png`.
