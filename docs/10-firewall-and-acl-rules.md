@@ -11,7 +11,7 @@ This section will cover:
 This design provides isolation of department VLANs, access to the internet, control over inter-VLAN communication, access to necessary services and routing protocols, and control over ICMP traffic to restrict unnecessary pings from department VLANs and allow necessary troubleshooting pings for Management and servers. As this is a lab environment, this is a very simple version of the rules required. Production environments would require more complex rule sets for security.
 <br>
 
-| Source | Internet | Other Departments | Servers (DNS/DHCP/NTP/HTTP) | Server SSH | Admin PC | Management VLANs | ICMP |
+| Source | Internet | Other Departments | Servers (DHCP) | Server SSH | Admin PC | Management VLANs | ICMP |
 | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
 | Department VLANs 10/20/30 | Allow | Deny | Allow | Deny | Deny | Deny | Echo-reply to VLAN 99 only |
 | Management VLAN 99 | Allow | Allow | Allow | Allow | N/A | Allow | Echo only |
@@ -61,34 +61,7 @@ Add these rules in order by clicking the Add button with the down arrow for each
 *  Description: Allow OSPF Multicast 224.0.0.6
 *  Leave others as default
 *  Click Save
-**Rule 4 - Allow pfSense NTP:**
-*  Action: Pass
-*  Protocol: UDP
-*  Source: Address or Alias then type 10.0.0.5 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.5 in the Destination Address box
-*  Destination Port Range: from NTP (123) to NTP (123)
-*  Description: Allow pfSense NTP to Infra Server
-*  Leave others as default
-*  Click Save
-**Rule 5 - Allow pfSense DNS:**
-*  Action: Pass
-*  Protocol: TCP/UDP
-*  Source: Address or Alias then type 10.0.0.5 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.5 in the Destination Address box
-*  Destination Port Range: from DNS (53) to DNS (53)
-*  Description: Allow pfSense DNS to Infra Server
-*  Leave others as default
-*  Click Save
-**Rule 6 - Allow pfSense Syslog:**
-*  Action: Pass
-*  Protocol: UDP
-*  Source: Address or Alias then type 10.0.0.5 in the Source Address box
-*  Destination: Address or Alias then type 172.16.0.135 in the Destination Address box
-*  Destination Port Range: from Syslog (514) to Syslog (514)
-*  Description: Allow pfSense Syslog to Mon server
-*  Leave others as default
-*  Click Save
-**Rule 7 - Allow Internal Subnets to Internet:**
+**Rule 4 - Allow Internal Subnets to Internet:**
 *  Action: Pass
 *  Protocol: Any
 *  Source: Network then type 192.168.0.0 in the Source Address box and choose /16
@@ -96,7 +69,7 @@ Add these rules in order by clicking the Add button with the down arrow for each
 *  Description: Allow Internal Subnet Internet Access
 *  Leave others as default
 *  Click Save
-**Rule 8 - Allow Servers to Internet (for future package installation):**
+**Rule 5 - Allow Servers to Internet (for future package installation):**
 *  Action: Pass
 *  Protocol: Any
 *  Source: Network then type 172.16.0.0 in the Source Address box and choose /16
