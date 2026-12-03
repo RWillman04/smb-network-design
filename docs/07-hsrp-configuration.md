@@ -5,7 +5,7 @@ This module deploys Hot Standby Router Protocol version 2 (**HSRPv2**) across th
 
 To maximize hardware utilization, traffic is actively distributed across both core switches using per-VLAN priority engineering:
 * **HQ-Core-L3SW1 Active:** VLANs 10, 20, 30, and 99 (`priority 110`, `preempt`).
-* **HQ-Core-L3SW2 Active:** VLANs 40, 50, and 60 (`priority 110`, `preempt`).
+* **HQ-Core-L3SW2 Active:** VLANs 50 and 60 (`priority 110`, `preempt`).
 * Standby roles assume the default priority of `100`.
 
 ---
